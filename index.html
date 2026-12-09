@@ -114,7 +114,7 @@ svg.searching line{opacity:.3}
 .tm li{display:grid;grid-template-columns:80px minmax(0,1fr);gap:4px 10px;padding:11px 0;border-top:1px solid var(--line)}
 .tm li.mark{background:rgba(95,176,255,.09)}
 .sc{font:600 13px/1 Barlow,sans-serif;padding:5px 6px;border-radius:6px;color:var(--k);border:1.5px solid var(--k);text-align:center;align-self:start;white-space:nowrap}
-.sc.a{--k:var(--a)}.sc.b{--k:var(--b)}.sc.c{--k:var(--c)}.sc.d{--k:var(--d)}.sc.e{--k:var(--e)}.sc.z{--k:var(--z)}
+.sc.g{--k:#b892ff}.sc.a{--k:var(--a)}.sc.b{--k:var(--b)}.sc.c{--k:var(--c)}.sc.d{--k:var(--d)}.sc.e{--k:var(--e)}.sc.z{--k:var(--z)}
 .tn{font-weight:600}
 .tn .v{font-weight:500;color:var(--mute);font-size:13px;margin-left:6px;white-space:nowrap}
 .note{font-size:13.5px;color:var(--mute)}
@@ -525,7 +525,7 @@ al:'Ahsoka GL (≈ 90 %), JKCK + JMMW (≈ 90 %), Mando GL (≈ 90 %).'},
 ['Tarkin + clones','A',0,'clones côté obscur','Auto.','o'],
 ['Veers','A',0,'Piett, Dark Trooper + Empire','Marquer le Dark Trooper avec Piett.','t']],
 al:"SLKR + L'Étranger, Maul, Grandes Mères (≈ 90 %)."},
-{t:'c',nm:'Générique droite',rq:'5 côté obscur ou neutre',en:'Mêmes ennemis que la mission de gauche (selon Genskaar)',nt:'Pas encore d\'équipe notée : essayer les équipes de la mission de gauche.',tm:[]},
+{t:'c',nm:'Générique droite',rq:'5 côté obscur ou neutre',en:'Mêmes ennemis que la mission de gauche (selon Genskaar)',nt:'Pas encore d\'équipe notée par la communauté : les équipes de la mission de gauche devraient aussi passer.',tm:[]},
 {t:'c',nm:'Iden',rq:'Iden Versio + 4 côté obscur',en:'Rebelles',tm:[
 ['Iden','B',-2,'SLKR, Zombie, Soldat de la Nuit, Death Trooper (Peridea)','À la main.','m']]},
 {t:'s',nm:'Dark Vador seul',rq:'Dark Vador R9, seul',en:'Rebelles',nt:'Pour l\'instant seule 1 victoire sur 2 paraît possible.',tm:[
@@ -774,14 +774,24 @@ scarif:[['JMMW|*Jedi|'+GJ,'JMMW|!Depa|'+GJ,'Omega Fugitive|*Bad Batch|*Bad Batch
  ['Profondeur|Y-wing|Faucon de Han|Outrider|Rogue One|U-wing de Cassian|Ghost|Phantom','Profondeur|U-wing de Bistan|*Rebelle|*Rebelle|*Rebelle']]
 };
 
+// Équipe Inquisiteurs de la guilde (full auto) : Reva, GI, Marrok, 7e Sœur, Barriss Inquisitrice.
+// Remplace la compo des équipes Reva existantes et s'ajoute en option sur les missions obscures et mixtes ouvertes à 5 persos.
+{
+ const INQ_SQ='Reva|GI|Marrok|7e Sœur|Barriss Inquisitrice',INQ_W='GI, Marrok, 7e Sœur, Barriss Inquisitrice',INQ_N='Full auto avec cette compo (testé par la guilde).';
+ const SET={mustafar:[[0,1],[1,0],[2,2]],geonosis:[[0,2],[1,2]],haven:[[0,0]],tatooine:[[1,1]],mandalore:[[0,2]]};
+ const ADD={geonosis:[2],dathomir:[0],haven:[1,2],malachor:[0,1,2],etoile:[0,1],corellia:[1],felucia:[3],tatooine:[2],kessel:[1],vandor:[0,1],hoth:[0,1]};
+ const pl=id=>P.find(p=>p.id===id);
+ Object.entries(SET).forEach(([id,l])=>l.forEach(([mi,ti])=>{const t=pl(id).ms[mi].tm[ti];t[3]=INQ_W;t[4]=INQ_N;t[5]='';SQ[id][mi][ti]=INQ_SQ;}));
+ Object.entries(ADD).forEach(([id,l])=>l.forEach(mi=>{pl(id).ms[mi].tm.push(['Reva (Inquisiteurs)','G','',INQ_W,'Full auto selon la guilde (pas encore noté par la communauté).','']);SQ[id][mi].push(INQ_SQ);}));
+}
 
 const PH={1:5,2:6,3:7,4:8,5:9,6:9};
 const LN={ds:'Côté obscur',mx:'Mixte',ls:'Côté lumineux'};
-const SC={A:['2/2','a','Passe 2/2 à chaque fois'],B:['≈ 90 %','b','Très fiable'],C:['≈ 75 %','c','Passe en général'],D:['50/50','d','Souvent 1/2'],E:['Non fiable','e','Instable ou pas en auto'],Z:['À tester','z','Pas encore noté']};
+const SC={A:['2/2','a','Passe 2/2 à chaque fois'],B:['≈ 90 %','b','Très fiable'],C:['≈ 75 %','c','Passe en général'],D:['50/50','d','Souvent 1/2'],E:['Non fiable','e','Instable ou pas en auto'],G:['Guilde','g','Full auto selon la guilde, pas encore noté par la communauté'],Z:['À tester','z','Pas encore noté']};
 const FL={o:'omicron',t:'cibler au début',p:'pause vague 2',m:'manuel'};
 const TY={c:'Combat',s:'Spéciale',f:'Flotte'};
 const LC={ds:'#ff5a63',mx:'#e8b44a',ls:'#5fb0ff'};
-const RC={A:'#46d07a',B:'#6cb6ff',C:'#f0c24b',D:'#ff9a4d',E:'#ff6b6b',Z:'#8b93a5'};
+const RC={A:'#46d07a',B:'#6cb6ff',C:'#f0c24b',D:'#ff9a4d',E:'#ff6b6b',G:'#b892ff',Z:'#8b93a5'};
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const norm=s=>String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
