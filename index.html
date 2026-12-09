@@ -1,0 +1,1000 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Guide ROTE guilde · carte interactive</title>
+<meta name="claude:search" content="Proposition de navigation pour le guide ROTE de la guilde (Star Wars Galaxy of Heroes) : carte galactique plein écran qu'on peut zoomer et faire glisser ; un clic sur une planète fait plonger la caméra dessus et ouvre la planète en plein écran avec ses icônes de mission ; on voyage d'une planète voisine à l'autre et on revient à la carte. Chaque mission ouvre un panneau avec prérequis, vagues, récompense et équipes en cinq cases.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE a game-like navigator for the guild: you fly over the TB map, dive into a planet, read a mission, fly on
+   IDEA the camera is the interface: zoom into the planet you click, travel along the lane, pull back out to the galaxy
+   PICTURE the in-game half-disc galaxy redrawn full screen; each planet a drawn globe with its mission markers
+   COLOUR deep space always; Sith red, smuggler gold, Republic blue; reliability green to red on mission rings
+   TYPE Barlow Condensed for names, Barlow for reading
+   LAYOUT full-viewport layers: galaxy, planet, mission panel (right side on desktop, bottom sheet on phones) */
+:root{color-scheme:dark;--sp:#04060c;--ink:#e9edf5;--mute:#9aa3b6;--line:#253049;--glass:rgba(10,14,26,.82);--card:#0f1524;--ds:#ff5a63;--mx:#e8b44a;--ls:#5fb0ff;--a:#46d07a;--b:#6cb6ff;--c:#f0c24b;--d:#ff9a4d;--e:#ff6b6b;--z:#8b93a5;--pw:min(470px,42vw)}
+:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{background:var(--sp);color:var(--ink);font:15px/1.45 Barlow,system-ui,sans-serif;overflow:hidden;-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit}
+h1,h2,h3{font-family:"Barlow Condensed",Barlow,sans-serif;line-height:1.05;margin:0;letter-spacing:-.005em}
+.layer{position:fixed;inset:0}
+.sky{background:radial-gradient(1px 1px at 12% 18%,#fff9,transparent 60%),radial-gradient(1px 1px at 72% 34%,#fff8,transparent 60%),radial-gradient(1.5px 1.5px at 38% 76%,#fff7,transparent 60%),radial-gradient(1px 1px at 88% 82%,#fff9,transparent 60%),radial-gradient(1px 1px at 56% 9%,#fff7,transparent 60%),var(--sp);background-size:310px 290px,370px 330px,430px 410px,270px 350px,390px 260px,auto}
+/* galaxie */
+#gal svg{display:block;width:100%;height:100%;user-select:none;-webkit-user-select:none}
+.phl{font:700 22px "Barlow Condensed",sans-serif;fill:#fff;fill-opacity:.45;text-anchor:middle;pointer-events:none}
+.pn{cursor:pointer}
+.pn .ring{opacity:0;transition:opacity .15s}
+.pn:hover .ring,.pn:focus-visible .ring,.pn.on .ring{opacity:1}
+.pn:focus{outline:none}
+.pn .nm{font:600 24px "Barlow Condensed",sans-serif;fill:#fff;stroke:#05070d;stroke-width:6px;paint-order:stroke;text-anchor:middle;pointer-events:none}
+.pn .sub{font:500 16px Barlow,sans-serif;fill:#fff;fill-opacity:.6;stroke:#05070d;stroke-width:5px;paint-order:stroke;text-anchor:middle;pointer-events:none}
+.pn .badge{display:none}.pn.hit .badge{display:inline}
+.pn .bct{font:700 18px Barlow,sans-serif;fill:#05070d;text-anchor:middle}
+svg.searching .pn:not(.hit){opacity:.28}
+svg.searching line{opacity:.3}
+.bar{position:fixed;left:0;right:0;top:0;z-index:20;display:flex;align-items:center;gap:12px;padding:12px max(16px,env(safe-area-inset-left));background:linear-gradient(rgba(4,6,12,.92),rgba(4,6,12,0));pointer-events:none}
+.bar>*{pointer-events:auto}
+.brand{display:flex;flex-direction:column;margin-right:auto}
+.brand h1{font-size:clamp(22px,2.6vw,30px);font-weight:700}
+.brand span{font-size:13px;color:var(--mute)}
+.find{position:relative;width:min(360px,46vw)}
+.find input{width:100%;font:16px Barlow,sans-serif;padding:10px 14px;border-radius:12px;border:1.5px solid #2c3a58;background:#0f1526;color:#e9edf5;caret-color:#5fb0ff;min-height:44px;-webkit-appearance:none;appearance:none}
+.find input::placeholder{color:#8e97ab;opacity:1}
+.find input:focus{outline:2px solid var(--ls);outline-offset:1px}
+.hits{position:absolute;top:calc(100% + 6px);right:0;width:min(420px,92vw);max-height:56vh;overflow:auto;border-radius:12px;background:#0f1526;color:#e9edf5;backdrop-filter:blur(10px);border:1px solid var(--line);display:none}
+.hits.on{display:block}
+.hits button{color:#e9edf5;display:flex;gap:8px;width:100%;text-align:left;font-size:14px;background:none;border:0;border-bottom:1px solid var(--line);padding:10px 12px;cursor:pointer;align-items:baseline}
+.hits button:hover{background:rgba(95,176,255,.12)}
+.hits .where{color:var(--mute);flex:none;white-space:nowrap}
+.hits .none{padding:10px 12px;color:var(--mute);font-size:14px}
+
+.ctl{width:46px;height:46px;border-radius:12px;border:1.5px solid var(--line);background:var(--glass);backdrop-filter:blur(8px);cursor:pointer;font-size:22px;line-height:1;display:grid;place-items:center}
+.ctl:hover{border-color:var(--ls)}
+.pill{display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
+.dot{width:10px;height:10px;border-radius:50%;background:currentColor;flex:none;display:inline-block}
+.dot.dash{background:none;border:2px dashed var(--mute)}
+.tip{position:fixed;z-index:25;pointer-events:none;background:var(--glass);backdrop-filter:blur(10px);border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:13px;min-width:190px;opacity:0;transform:translateY(4px);transition:opacity .12s,transform .12s}
+.tip.on{opacity:1;transform:none}
+.tip h3{font-size:20px}
+.tip .t{color:var(--mute);margin-bottom:6px}
+.tip div.m{display:flex;align-items:center;gap:6px}
+/* planète */
+#pl{opacity:0;visibility:hidden;transition:opacity .35s ease,visibility 0s linear .35s}
+#pl.open{opacity:1;visibility:visible;transition:opacity .35s ease}
+#pl .bg{position:absolute;inset:0}
+#stage{position:absolute;left:0;right:0;top:64px;bottom:76px;transition:right .35s ease,bottom .35s ease}
+#stage svg{display:block;width:100%;height:100%}
+#pl.mopen #stage{right:var(--pw)}
+.pbar{position:absolute;left:0;right:0;top:0;z-index:5;display:flex;align-items:center;gap:12px;padding:10px max(14px,env(safe-area-inset-left));background:linear-gradient(rgba(4,6,12,.9),rgba(4,6,12,0))}
+.back{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 14px;border-radius:12px;border:1.5px solid var(--line);background:#121a2c;color:var(--ink);cursor:pointer;font-weight:600;white-space:nowrap;flex:none}
+.back:hover{border-color:var(--c)}
+.ptitle h2{font-size:clamp(24px,3vw,34px)}
+.ptitle span{display:block;font-size:13px;color:var(--c);font-weight:600}
+.modbtn{margin-left:auto;flex:none;display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 12px;border-radius:999px;border:1.5px solid color-mix(in srgb,var(--c) 55%,var(--line));background:#121a2c;color:var(--ink);cursor:pointer;font-weight:600;font-size:14px}
+.modbox{position:absolute;right:max(14px,env(safe-area-inset-right));top:62px;z-index:6;width:min(400px,calc(100vw - 28px));background:var(--glass);backdrop-filter:blur(10px);border:1px solid color-mix(in srgb,var(--c) 45%,var(--line));border-radius:12px;padding:12px 14px;font-size:14px;display:none}
+.modbox.on{display:block}
+.modbox b{color:var(--c)}
+.mi{cursor:pointer}
+.mi .lb{font:600 25px "Barlow Condensed",sans-serif;fill:#fff;stroke:#04060c;stroke-width:6px;paint-order:stroke;text-anchor:middle;pointer-events:none}
+.mi .bt{font:500 18px Barlow,sans-serif;fill:#fff;fill-opacity:.72;stroke:#04060c;stroke-width:5px;paint-order:stroke;text-anchor:middle;pointer-events:none}
+.mi .sel{opacity:0}
+.mi.on .sel,.mi:focus-visible .sel{opacity:1}
+.mi:hover .face{stroke-width:8}
+.mi:focus{outline:none}
+@media (prefers-reduced-motion:no-preference){.mi.on .sel{animation:pulse 1.6s ease-in-out infinite}.globe{animation:drift 60s linear infinite}}
+@keyframes pulse{50%{stroke-opacity:.3}}
+@keyframes drift{to{transform:translateX(-12%)}}
+.nav{position:absolute;left:50%;bottom:max(14px,env(safe-area-inset-bottom));transform:translateX(-50%);z-index:5;display:flex;gap:6px;max-width:calc(100vw - 28px);overflow-x:auto;padding:6px;border-radius:16px;background:var(--glass);backdrop-filter:blur(10px);border:1px solid var(--line);scrollbar-width:none;transition:transform .35s ease,opacity .25s}
+#pl.mopen .nav{transform:translateX(calc(-50% - var(--pw) / 2))}
+.nav button{flex:none;display:inline-flex;align-items:center;gap:6px;white-space:nowrap;min-height:44px;padding:0 12px;border-radius:11px;border:1.5px solid transparent;background:rgba(255,255,255,.05);cursor:pointer;font-weight:600;font-size:14px}
+.nav button:hover{border-color:var(--k)}
+.nav button small{color:var(--mute);font-weight:500}
+.nav .lab{flex:none;align-self:center;font-size:12px;color:var(--mute);padding:0 4px 0 8px;white-space:nowrap}
+/* panneau mission */
+.panel{position:absolute;z-index:8;right:0;top:0;bottom:0;width:var(--pw);background:var(--card);border-left:1px solid var(--line);transform:translateX(102%);transition:transform .35s ease;display:flex;flex-direction:column;box-shadow:-20px 0 40px rgba(0,0,0,.35)}
+#pl.mopen .panel{transform:none}
+.phd{display:flex;align-items:center;gap:6px;padding:12px 12px 8px 18px;border-bottom:1px solid var(--line)}
+.phd h3{font-size:24px;margin-right:auto}
+.ctl{width:42px;height:42px;font-size:20px}
+.pbody{overflow:auto;padding:12px 18px 24px;overscroll-behavior:contain}
+.ty{display:inline-block;font:600 12px Barlow,sans-serif;padding:2px 8px;border-radius:6px;border:1px solid var(--line);color:var(--mute);vertical-align:middle;margin-left:4px}
+.ty.s{color:var(--mx);border-color:color-mix(in srgb,var(--mx) 50%,var(--line))}
+.ty.f{color:var(--ls);border-color:color-mix(in srgb,var(--ls) 50%,var(--line))}
+.meta{font-size:14px;color:var(--mute);margin-bottom:10px}
+.meta div{margin-top:3px}
+.meta strong{color:var(--ink);font-weight:600}
+.sqk{font-size:12.5px;color:var(--mute);margin:6px 0}
+.omk,.u .om{font:700 9px/1 Barlow,sans-serif;letter-spacing:.03em;background:#8b5cf6;color:#fff;padding:2px 4px;border-radius:4px}
+.tm{list-style:none;margin:0;padding:0}
+.tm li{display:grid;grid-template-columns:80px minmax(0,1fr);gap:4px 10px;padding:11px 0;border-top:1px solid var(--line)}
+.tm li.mark{background:rgba(95,176,255,.09)}
+.sc{font:600 13px/1 Barlow,sans-serif;padding:5px 6px;border-radius:6px;color:var(--k);border:1.5px solid var(--k);text-align:center;align-self:start;white-space:nowrap}
+.sc.a{--k:var(--a)}.sc.b{--k:var(--b)}.sc.c{--k:var(--c)}.sc.d{--k:var(--d)}.sc.e{--k:var(--e)}.sc.z{--k:var(--z)}
+.tn{font-weight:600}
+.tn .v{font-weight:500;color:var(--mute);font-size:13px;margin-left:6px;white-space:nowrap}
+.note{font-size:13.5px;color:var(--mute)}
+.fl{display:inline-block;font-size:12px;font-weight:600;padding:1px 6px;border-radius:5px;background:rgba(255,255,255,.08);margin:3px 4px 0 0;white-space:nowrap}
+.more{font-size:14px;color:var(--mute);padding:10px 0 0;border-top:1px solid var(--line)}
+.more b{color:var(--ink);font-weight:600}
+.empty{font-size:14px;color:var(--mute);padding:10px 0}
+.sq{display:flex;flex-wrap:wrap;gap:6px;margin:7px 0 4px}
+.u{position:relative;flex:none;width:56px;height:56px;border-radius:50%;display:flex;align-items:center;justify-content:center;text-align:center;padding:4px;font:600 11px/1.02 "Barlow Condensed",sans-serif;color:#f2f4f8;background:radial-gradient(circle at 34% 28%,#3b4762,#141a28 72%);border:2px solid #2d3651}
+.u>span{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere;hyphens:auto}
+.u.L{border-color:var(--c);box-shadow:0 0 0 2px color-mix(in srgb,var(--c) 35%,transparent)}
+.u.g,.u.f{background:transparent;border:2px dashed rgba(154,163,182,.7);color:var(--mute);font-style:italic;font-weight:500}
+.u.g.L{border-color:var(--c)}
+.u.x{background:linear-gradient(135deg,transparent 46%,#d23a44 46% 54%,transparent 54%),#141a28}
+.u .om{position:absolute;top:-6px;right:-8px}
+.u.sm{font-size:10px}.u.xs{font-size:8.6px;letter-spacing:-.02em}
+.sq.s .u{width:50px;height:50px;font-size:10.5px}
+@media(max-width:700px){
+ :root{--pw:100vw}
+ .bar{flex-wrap:wrap;gap:8px}.find{width:100%}
+ .brand h1{font-size:22px}
+ .pn .nm{font-size:32px}.pn .sub{display:none}.phl{font-size:28px}
+ #stage{top:58px;bottom:72px}
+ #pl.mopen #stage{right:0;bottom:62dvh}
+ .panel{top:auto;left:0;width:auto;height:62dvh;border-left:0;border-top:1px solid var(--line);border-radius:18px 18px 0 0;transform:translateY(104%)}
+ #pl.mopen .nav{opacity:0;pointer-events:none;transform:translateX(-50%)}
+ .ptitle h2{font-size:22px}.ptitle span{font-size:12px}
+ .modbtn span.t{display:none}
+ .mi .bt{display:none}
+ .u{width:50px;height:50px;font-size:10.5px}.sq{gap:5px}.sq.s .u{width:46px;height:46px}
+ .tm li{grid-template-columns:minmax(0,1fr)}.sc{justify-self:start}
+}
+.rot .pn .nm{font-size:27px}.rot .pn .sub{display:none}.rot .phl{font-size:26px}
+@media(max-width:700px){.ptitle{min-width:0}.ptitle h2{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.pbar{gap:10px}.back{padding:0 12px}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="layer sky" id="gal" aria-label="Carte galactique"></div>
+<header class="bar" id="gbar">
+ <div class="brand"><h1>L'Ascension de l'Empire</h1><span>Carte de la guilde · clique une planète pour y plonger</span></div>
+ <div class="find"><input id="q" type="search" placeholder="Chercher une équipe ou un perso" autocomplete="off" aria-label="Chercher une équipe ou un perso"><div class="hits" id="hits"></div></div>
+</header>
+<div class="tip" id="tip"></div>
+<section class="layer sky" id="pl" aria-label="Planète">
+ <div class="pbar"><button type="button" class="back" id="back">← Retour carte</button><div class="ptitle" id="ptitle"></div><button type="button" class="modbtn" id="modbtn" aria-expanded="false">⚠ <span class="t">Modificateur</span></button></div>
+ <div class="modbox" id="modbox"></div>
+ <div id="stage"></div>
+ <nav class="nav" id="nav" aria-label="Planètes voisines"></nav>
+ <aside class="panel" id="panel" aria-label="Mission"><div class="phd"><h3 id="mtitle"></h3><button type="button" class="ctl" id="mprev" aria-label="Mission précédente">‹</button><button type="button" class="ctl" id="mnext" aria-label="Mission suivante">›</button><button type="button" class="ctl" id="mclose" aria-label="Fermer">×</button></div><div class="pbody" id="pbody"></div></aside>
+</section>
+<script>
+{
+const P=[
+{id:'mustafar',nm:'Mustafar',ph:1,ln:'ds',md:"Chaque fois qu'un perso ou un vaisseau utilise une capacité, il prend Brûlure pendant 1 tour (inesquivable, irrésistible).",ms:[
+{t:'c',nm:'Gauche (Nute)',rq:'5 côté obscur ou neutre',en:'V1 : droïde de commandement, Magnaguards, B1, B2, Droïdeka · V2 : Nute Gunray, Magnaguards, B2',tm:[
+['Empereur Sith Éternel (SEE)','A',33,'Wat, Malak + 2 Sith','Auto.',''],
+['Reva (Troisième Sœur)','A',29,'GI, 7e Sœur, 5e Frère, 8e Frère','Auto.',''],
+['Grandes Mères','A',23,'Morgan, Soldat de la Nuit, Death Trooper (Peridea) + 1 Sœur de la Nuit','Auto ; bénir Morgan à la main pour être tranquille.','']],
+al:'Hondo GL (2/2), SLKR (2/2, cibler au début), DT Moff Gideon (2/2, omicron), Grand Inquisiteur (≈ 90 %), Tarkin (≈ 90 %).'},
+{t:'c',nm:'Bas (Wat)',rq:'5 côté obscur ou neutre',en:'V1 : droïde de commandement, Magnaguards, B1, B2, Droïdeka · V2 : Wat Tambor, Magnaguards, B2',tm:[
+['Reva (Troisième Sœur)','B',28,'GI, 7e Sœur, 5e Frère, 8e Frère','Viser le Droïdeka, puis auto.','t'],
+['Grandes Mères','A',23,'Morgan, Soldat de la Nuit, Death Trooper (Peridea) + 1 Sœur de la Nuit','Maudire le Droïdeka, bénir Morgan, puis auto.','t'],
+['DT Moff Gideon','A',21,'Scout Trooper, Capitaine Enoch (omicron), Moff Gideon, Death Trooper','Auto.','o']],
+al:'Hondo GL (2/2), Palpatine (2/2), SLKR (≈ 90 %), Tarkin et clones (≈ 90 %), Mère Talzin (≈ 90 %).'},
+{t:'c',nm:'Haut (Géonosiens)',rq:'5 côté obscur ou neutre',en:'V1 : droïdes séparatistes · V2 : Alpha de la couvée, espion, soldat, Poggle, Sun Fac',tm:[
+['SLKR','A',91,'Hux, KRU, Sith Trooper + 1','Étourdir le Droïdeka d\'abord ; en vague 2, taper la brute une fois ; sinon auto.','tp'],
+['Hondo GL','A',16,'Silvo, Ithano, Vane, Brutus','Auto facile.',''],
+['Reva (Troisième Sœur)','B',11,'GI, 7e Sœur, 2e Sœur, 8e Frère','Viser le B2 puis auto ; auto facile avec l\'omicron de Marrok.','']],
+al:'SEE (≈ 75 %), DT Moff Gideon (≈ 75 %), Baylan (≈ 90 %).'},
+{t:'c',nm:'Lord Vader',rq:'Lord Vader seul',en:'V1 : Wat Tambor, Nute Gunray, Poggle · V2 : Maître Jedi Kenobi',tm:[
+['Lord Vader (seul)','A',57,'','Auto complet grâce à son ultime.','']]},
+{t:'f',nm:'Flotte',rq:'Vaisseaux côté obscur 7★, avec la Faux (Scythe)',en:'Malveillance, Bombardier Hyena, Droïde Vulture, chasseur géonosien',nt:'Pas d\'auto fiable : le ciblage se fait à la main.',tm:[
+['Exécuteur','B',-7,'Faux, Punishing One, Hound\'s Tooth ; renforts Xanadu Blood puis Slave I','Survivre au début (perdre la Faux n\'est pas grave), abattre le Bombardier Hyena ; Xanadu Blood en premier renfort.','m'],
+['Exécutrice','B',-10,'Mark VI, Faux, TIE Advanced, Defender, Interceptor, Sith Fighter','Deux TIE en plus au départ.',''],
+['Léviathan','E',-2,'Sith Bomber, Mark VI, Sith Fighter, TIE Advanced, Scimitar','Pas régulier.','']],
+al:'Chimère (≈ 90 %).'}]},
+{id:'corellia',nm:'Corellia',ph:1,ln:'mx',md:"Coaxium : son porteur gagne +25 % de dégâts critiques et de vitesse et −15 % de précision ; il est critiqué dès que possible et les ennemis ignorent la provocation pour le viser.",ms:[
+{t:'s',nm:"Qi'ra",rq:"Qi'ra et Han Solo jeune + 3 persos",en:'V2 : Veers, Colonel Starck, troupes impériales',tm:[
+["Qi'ra + Leia GL",'A',68,'Leia, R2-D2, Drogan (+ Han jeune)','Auto.',''],
+["Qi'ra + Rey GL",'A',28,'Rey, CAT, Ben Solo (+ Han jeune)','Auto.',''],
+["Qi'ra + Hondo GL",'A',13,'Hondo GL, Brutus, Vane (+ Han jeune)','Auto simple.','']],
+al:"Qi'ra + Ahsoka GL (2/2), Qi'ra + Rey, CAT et Dash (≈ 90 %), Qi'ra + Baylan (≈ 75 %, omicron Marrok), Qi'ra + JMK (≈ 75 %)."},
+{t:'c',nm:'Combat',rq:'5 persos',en:'Troupes impériales (V2 : officier impérial)',nt:'Sans doute la mission la plus facile de la TB : toutes les GL passent.',tm:[
+['Bo-Katan (Mand\'alor)','A',58,'Paz, Mando (Beskar), IG-12 & Grogu, Bo-Katan','Auto.',''],
+['CLS','B',30,'Han, Chewbacca, C-3PO, Threepio & Chewie','Auto ; parfois viser les gros dégâts.','t'],
+['Tarkin (clones)','A',8,'Appo, CX-2, Clone déguisé, Scorch','Auto facile.','o']],
+al:"Reine Amidala (2/2), Finn omicron (2/2), Cobb Vanth (2/2), GAS (≈ 90 %), L'Étranger (≈ 90 %)."},
+{t:'c',nm:'Jabba',rq:'Jabba + 4 persos',en:"V1 : cartel · V2 : Qi'ra, Han jeune, cartel",tm:[
+['Jabba','A',64,'Boba Fett, Krrsantan, Garde du skiff, Boushh','Auto facile.','']]},
+{t:'c',nm:'Aphra',rq:'Docteur Aphra + 4 persos',en:'Troupes impériales',tm:[
+['Aphra (IG-90)','A',35,'BT-1, 0-0-0, HK-47, IG-90','Auto.',''],
+['Aphra + Rey GL','A',18,'Rey, Rey EJ, Ben Solo, BB-8','Auto.',''],
+['Aphra (droïdes)','C',11,'BT-1, 0-0-0, Dark Vador, IG-88','Auto ; peut rater si Aphra est focus.','']],
+al:'Aphra + SLKR (2/2), Aphra + Ahsoka GL (2/2), Aphra + Hondo GL (2/2).'},
+{t:'f',nm:'Flotte',rq:'Vaisseaux 7★, avec le Faucon de Lando',en:'Exécutrice, TIE Advanced, Bombardier, Chasseur, Interceptor',nt:'Chaque camp reçoit un cargo corellien qui gagne de la protection.',tm:[
+['Exécuteur','B',57,"Hound's Tooth, Punishing One, Xanadu Blood, Slave I, IG-2000 (+ Faucon de Lando)",'Auto ; Razor Crest au départ s\'il n\'est pas en peloton.',''],
+['Léviathan','A',4,'Fury, Bombardier au départ ; Sith Fighter, Mark VI, TIE Dagger, Scimitar en renfort','Auto.',''],
+['Négociateur','B',4,'Marauder, Y-wing au départ ; JKA, Fives, Ahsoka, Plo en renfort','Marauder presque obligatoire, pas d\'auto.','m']],
+al:'Raddus (≈ 90 %), Profondeur (2/2).'}]},
+{id:'coruscant',nm:'Coruscant',ph:1,ln:'ls',md:"Démocratie : chaque buff gagné ou malus infligé remplit une jauge ; à 100 %, le chef ennemi prend un cumul de Défiance et est étourdi ; à 3 cumuls il meurt. Si ton chef devait mourir, un clone allié meurt à sa place.",ms:[
+{t:'c',nm:'Combat générique (×2)',rq:'5 côté lumineux ou neutre',en:'Clones (commandant, ARC, médecin, tireur)',nt:'Utiliser la capacité Démocratie dès que possible.',tm:[
+['Ahsoka GL','A',68,"n'importe quels Spectres",'Auto ; Ezra pas nécessaire.',''],
+['Leia GL','A',58,'Drogan, R2-D2, Ben, Baze','Auto ; les 2 derniers peuvent être d\'autres Rebelles.',''],
+['Reine Amidala','A',47,'Padawan Obi-Wan, Maître Qui-Gon, Echo, Tech','Auto ; les 2 derniers peuvent changer.','']],
+al:'Boss Nass (2/2), JMK (2/2), Satele (2/2), Mon Mothma (2/2), Padmé + CAT (≈ 90 %).'},
+{t:'c',nm:'Mace et Kit',rq:'5 Jedi, dont Mace Windu et Kit Fisto',en:'V2 : Dark Sidious, JKA, 2 Gardes royaux, clones',tm:[
+['Mace + JMK','A',63,'JMK, GAS, Ahsoka (Snips), Kit Fisto','Auto complet.',''],
+['Mace + JML','A',20,'JML, JKCK, Kyle Katarn, Kit Fisto','2 omicrons hors chef sur JKCK, omicron sur Kyle.','o'],
+['Mace + Depa','A',12,'Depa (omicron), Garde du Temple, Kelleran, Kit Fisto','Auto complet.','o']],
+al:'Mace + Padawan Obi-Wan et Maître Qui-Gon (≈ 75 %), Mace + JKCK en manuel (≈ 90 %).'},
+{t:'c',nm:'Jedi',rq:'5 Jedi',en:'V2 : Lord Vader (sans ultime), clones',tm:[
+['Satele','A',53,'JKR, Bastila, Jolee, Juhani','Auto complet.',''],
+['JMMW (Maître Jedi Mace)','A',31,'Garde du Temple, Aayla, Depa, Jocasta','Auto complet.','o'],
+['JML','A',29,'JKL, Yoda Ermite, JKA, GMY','Auto ; presque tous les Jedi marchent.','']],
+al:'JKCK chef (2/2, omicron), JMK (2/2), JKL (2/2), Kelleran (≈ 90 %).'},
+{t:'f',nm:'Flotte',rq:"Vaisseaux côté lumineux 7★, avec l'Outrider",en:'Endurance, Y-wing BTL-B, ARC-170 de Rex et du sergent',nt:'Un vaisseau marqué fait provoquer tous les autres.',tm:[
+['Profondeur','A',34,'Faucon de Han, Outrider, Y-wing','Auto facile.',''],
+['Négociateur','A',29,'JKA, Marauder, Outrider, Y-wing, Ahsoka, Fives','Marauder presque obligatoire ; auto facile.',''],
+['Accueil Un','B',6,'Faucon de Han, Outrider, Y-wing, Biggs, Wedge',"2e spéciale de l'Outrider ; Biggs puis Wedge en renfort ; ne marche pas sans le Faucon.",'']],
+al:'Endurance (≈ 90 %), Raddus (2/2).'}]},
+{id:'geonosis',nm:'Géonosis',ph:2,ln:'ds',ms:[
+{t:'c',nm:'Droite (Nexu)',rq:'5 côté obscur ou neutre',en:'V1 : Alpha de la couvée et Géonosiens · V2 : Nexu',tm:[
+['Lord Vader','A',51,'Dark Vador + 3 Empire (ex. Piett, Tarkin, Thrawn)','',''],
+['SLKR','B',33,'Hux, KRU, Sith Trooper, Rey VO','Taper une fois puis auto ; Rey VO aide.','t'],
+['Reva (Troisième Sœur)','A',25,'GI, 7e Sœur, 5e Frère, 8e Frère','2e spéciale puis auto.','']],
+al:'DT Moff Gideon (2/2), SEE (2/2), Tarkin (≈ 90 %), Palpatine (≈ 90 %).'},
+{t:'c',nm:'Bas (Acklay)',rq:'5 côté obscur ou neutre',en:'Acklay (une seule vague)',tm:[
+['Grandes Mères','A',77,'Morgan, Soldat de la Nuit, Death Trooper (Peridea) + 1 Sœur de la Nuit','Bénir Morgan, auto facile.',''],
+['SLKR','A',49,'Rey VO + autres Premier Ordre','Auto.',''],
+['Reva (Troisième Sœur)','B',30,'GI, 7e Sœur, 5e Frère, 8e Frère','Auto.','']],
+al:'Baylan (2/2), DT Moff Gideon (2/2), Tarkin (2/2), Bane (≈ 75 %).'},
+{t:'c',nm:'Gauche (Reek)',rq:'5 côté obscur ou neutre',en:'Alpha de la couvée, soldat géonosien, Reek',tm:[
+['SEE','A',82,'Dark Vador, Bane, Malak + 1','Auto ; Vador et Malak aident, le reste importe peu.',''],
+['Grandes Mères','A',28,'Morgan, Soldat de la Nuit, Death Trooper (Peridea) + 1 Sœur de la Nuit','Auto facile.',''],
+['Lord Vader','A',21,'Shoretrooper, Piett, Thrawn + 1','Auto ; tout l\'Empire marche, les clones aussi.','']],
+al:'SLKR (2/2), Reva (2/2), DT Moff Gideon (2/2), Palpatine (2/2), Aphra (≈ 75 %).'},
+{t:'c',nm:'Géonosiens',rq:'5 Géonosiens',en:'V1 : partisans et espions rebelles · V2 : Kanan, Ezra, Chopper, Rex',nt:'Mission difficile et souvent pas rentable.',tm:[
+['Alpha de la couvée','B',0,'les autres Géonosiens','Ne passe pas en auto.','m']]},
+{t:'f',nm:'Flotte',rq:'Vaisseaux côté obscur 7★',en:'Malveillance, chasseurs géonosiens (Sun Fac, espion)',nt:'Très dure : regarder une vidéo avant de tenter.',tm:[
+['Léviathan','B',-24,'Sith Fighter, Fury, Bombardier B-28, Mark VI, TIE Dagger, Scimitar, navette impériale','Très dure (vidéo de BitDynasty).','m'],
+['Exécutrice','B',-53,'Mark VI, Vador, Faux, Defender, Interceptor, Sith Fighter, TIE','Très dure.','m']]}]},
+{id:'felucia',nm:'Félucia',ph:2,ln:'mx',ms:[
+{t:'c',nm:'Hondo',rq:'Hondo Ohnaka + 4 persos',en:'V2 : Tarkin, officier impérial, troupes',tm:[
+['Hondo GL','A',73,'Hondo, Brutus, Vane, Silvo','Auto complet facile (R7+ conseillé).',''],
+['Baylan','C',14,'Hondo, Shin, Marrok (omicron), L3-37','Pause en vague 2 pour viser Tarkin.','op'],
+['Maz Kanata','C',7,'Ithano, Quiggold, Kix, Hondo','Auto.','t']],
+al:'Lord Vader (2/2), Reva (2/2), Palpatine (≈ 90 %), JMK (≈ 75 %).'},
+{t:'c',nm:'Lando jeune',rq:'Lando Calrissian jeune + 4 persos',en:'V2 : Iden Versio et troupes',nt:'Aucune équipe ne fait 2/2 en auto de façon sûre : compter sur 1/2.',tm:[
+['JMMW','B',-2,'+ Lando jeune','',''],
+['JMK','C',-3,'+ Lando jeune','',''],
+['Reva (Troisième Sœur)','E',4,'Marrok (omicron), GI, 7e Sœur + Lando jeune','Seulement 1/2 en auto.','o']],
+al:'Hondo GL, Rey GL, Baylan, Leia GL : 1/2 en auto.'},
+{t:'c',nm:'Jabba',rq:'Jabba + 4 persos',en:'Troupes impériales (V2 : officier)',tm:[
+['Jabba','A',42,'Boba, Krrsantan, Garde du skiff, Boushh','Boba remplaçable par un autre membre du cartel Hutt ; auto facile.','']]},
+{t:'c',nm:'Combat',rq:'5 persos',en:'V2 : Hondo Ohnaka et pirates',nt:'La plupart des GL passent.',tm:[
+['CLS','B',49,'Han, Chewbacca, C-3PO, Threepio & Chewie','Auto complet.',''],
+['Bo-Katan (Mand\'alor)','A',42,'Paz, Mando (Beskar), IG-12 & Grogu, Rey','Auto.',''],
+['GAS','A',25,'Fives, Rex, Echo, Capitaine Rex','Auto.','']],
+al:"L'Étranger (2/2), JMK (2/2), Boss Nass (2/2), Baylan (2/2), Cobb Vanth (2/2)."},
+{t:'f',nm:'Flotte',rq:'Vaisseaux 7★',en:'Chimère, TIE Advanced, Bombardier, Chasseur, Interceptor',tm:[
+['Exécuteur','A',39,"Hound's Tooth, Punishing One, Xanadu Blood, Slave I, IG-2000","Auto ; Razor Crest au départ à la place de Xanadu Blood s'il n'est pas en peloton.",''],
+['Léviathan','A',7,'Sith Bomber, Fury, TIE Dagger, Sith Fighter, Mark VI','Auto.',''],
+['Profondeur','A',2,'Outrider, Ghost, Y-wing, Rogue One, Phantom','Auto.','']],
+al:'Malveillance (≈ 75 %), Négociateur (≈ 90 %).'}]},
+{id:'bracca',nm:'Bracca',ph:2,ln:'ls',md:"Les ennemis commencent avec 5 cumuls de Rangs sans fin et appellent des droïdes sondes dès que possible.",ms:[
+{t:'c',nm:'Gauche (Crosshair)',rq:'5 côté lumineux ou neutre',en:'V2 : Crosshair, Purge Troopers, commando',tm:[
+['Leia GL','B',39,'Drogan, R2-D2, Han, Chewbacca','Auto ; les 2 derniers remplaçables ; peut rater si Leia est sous R8.',''],
+['Ahsoka GL','A',30,'Sabine Padawan, Huyang, Fulcrum, Hera','Auto ; Ezra utile mais pas nécessaire.',''],
+['Satele','A',15,'JKR, Bastila, Jolee, Juhani','Auto complet.','']],
+al:'JMMW (2/2), Finn (2/2), Omega + mercenaires Bad Batch (2/2).'},
+{t:'c',nm:'Droite (Deuxième Sœur)',rq:'5 côté lumineux ou neutre',en:'V2 : Deuxième Sœur, Purge Troopers',tm:[
+['Leia GL','B',38,'Drogan, R2-D2, Baze, Capitaine Rex','Auto ; les 2 derniers remplaçables.',''],
+['Ahsoka GL','A',21,'Sabine Padawan, Huyang, Fulcrum + 1','Auto ; Hera si possible ; garder Ezra pour la mission Jedi.',''],
+['JMMW','A',10,'Jocasta, Kelleran, Garde du Temple, Depa (omicron)','Auto.','o']],
+al:'Finn (2/2), Satele (≈ 90 %), Cobb Vanth (≈ 90 %).'},
+{t:'s',nm:'Cere et Cal (déblocage de Zeffo)',rq:'Cere Junda R7+ et Cal Kestis (n\'importe lequel) R7+',en:'V1 : 2 Purge Troopers · V2 : Deuxième Sœur, Purge Trooper',nt:'30 réussites de la guilde pendant la TB débloquent la planète bonus Zeffo.',tm:[
+['Cere + JKCK','B',17,'JKCK','2 omicrons hors chef sur JKCK ; se joue à la main.','om']]},
+{t:'c',nm:'Jedi',rq:'5 Jedi',en:'V2 : Neuvième Sœur (son chef annule les limites de vitesse, ex. JKL), Purge Troopers',tm:[
+['JMMW','A',24,'Jocasta, Shaak Ti, Garde du Temple, Depa (omicron)','Auto.','o'],
+['Satele','C',18,'JKR, Bastila, Jolee, Juhani','Auto complet.',''],
+['JMMW sans omicron','B',14,'Depa, Garde du Temple, Jocasta, Aayla','Auto complet.','']],
+al:'JML (2/2), Kelleran (2/2), JMK (50/50).'},
+{t:'f',nm:'Flotte',rq:'Vaisseaux côté lumineux 7★',en:'Chimère, TIE Advanced, Faux, Chasseur, Interceptor',tm:[
+['Profondeur (Rogue One et Faucon)','A',23,'Faucon de Han, Outrider, Y-wing, Rogue One','Auto.',''],
+['Profondeur (Rogue One, sans Faucon)','C',-1,'Outrider, Y-wing, Ghost, Rogue One, Phantom','Viser la Faux, puis auto.','t'],
+['Profondeur (sans Rogue One)','D',1,'Faucon, Outrider, Y-wing, Phantom, Ghost, Biggs, Wedge','Viser la Faux, puis auto.','t']],
+al:'Accueil Un (≈ 90 %).'}]},
+{id:'dathomir',nm:'Dathomir',ph:3,ln:'ds',md:'Tous les 10 tours, toutes les unités vaincues reviennent avec 50 % de vie.',ms:[
+{t:'c',nm:'Combat générique (×2)',rq:'5 côté obscur ou neutre',en:'Sœurs de la Nuit et alliés (V2 plus solide)',nt:"Pas de SEE en chef : il empêche la résurrection des alliés. Wat Tambor rend toutes les équipes plus fiables.",tm:[
+['SLKR','A',61,'Rey VO, KRU, Kylo Ren, Sith Trooper','Taper une fois, pause en vague 2 si besoin.','tp'],
+['Hondo GL','A',42,'Brutus, Vane, Silvo + 1','Auto.',''],
+['DT Moff Gideon','A',22,'Dark Troopers, Gideon','Auto.','o']],
+al:'Tarkin (2/2), Lord Vader (≈ 90 %), Reva (≈ 90 %), Dark Revan (≈ 75 %), Palpatine (≈ 75 %).'},
+{t:'c',nm:'Empire',rq:'5 Empire',en:'Sœurs de la Nuit',tm:[
+['Lord Vader','A',49,'4 Empire au choix (sans Piett)','Auto.',''],
+['Palpatine (VFdD)','A',21,'Empire','Auto.',''],
+['Tarkin + clones','B',3,'clones côté obscur','Auto.','o']],
+al:'Grand Inquisiteur (50/50).'},
+{t:'c',nm:'Aphra',rq:'Docteur Aphra + 4 persos',en:'Sœurs de la Nuit',tm:[
+['Aphra + IG-90','A',23,'BT-1, Grievous, HK-47, IG-90','Auto.',''],
+['Aphra + Sith','B',7,'Dark Vador, Malak, Bane, Malgus','Auto.',''],
+['Aphra (omicron droïde sonde)','B',3,'droïdes','Auto.','o']]},
+{t:'s',nm:'Merrin',rq:'Sœurs de la Nuit R7+, dont Merrin',en:'V1 : Hondo, IG-88 · V2 : Maul, Qi\'ra, Dash',tm:[
+['Grandes Mères','A',33,'Morgan, Death Trooper (Peridea), Soldat de la Nuit, Merrin','Bénir Morgan, condamner Maul en premier.','tp'],
+['Mère Talzin (Old Daka)','B',0,'Sœurs de la Nuit','','']]}]},
+{id:'tatooine',nm:'Tatooine',ph:3,ln:'mx',md:'Un tour sur deux, toutes les unités reçoivent des dégâts sur la durée jusqu\'à leur mort.',ms:[
+{t:'s',nm:'Bo-Katan et le dragon krayt (déblocage de Mandalore)',rq:'Bo-Katan (Mand\'alor) + Mando (Beskar) + 1 Mandalorien, R7, 3 persos max',en:'Dragon krayt',nt:"25 réussites de la guilde débloquent la planète bonus Mandalore. À faire avant de remplir les pelotons.",tm:[
+['Bo-Katan + IG-12','B',27,'Mando (Beskar), IG-12 & Grogu','IG-12 appelle Bo-Katan en assistance ; pas de « Whistling Birds » ; Baliste si quelqu\'un est avalé.','m'],
+['Bo-Katan (semi-auto)','B',0,'Mando (Beskar) + 1 Mandalorien','','']]},
+{t:'s',nm:'Reva',rq:'Inquisitorius R7+, dont le Grand Inquisiteur',en:'V1 : chef Nebit et Jawas · V2 : JMK',tm:[
+['GI + Marrok','A',15,'Marrok (omicron), Inquisiteurs','Auto.','o'],
+['Reva avec GI','A',4,'GI + Inquisiteurs','Attaques de base jusqu\'à 6 cumuls de Purge sur Nebit.','t'],
+['GI + Barriss Inquisitrice','B',1,'Inquisiteurs','','']]},
+{t:'c',nm:'Combat',rq:'5 persos',en:'Sandtroopers',tm:[
+['Cere Junda','A',22,'Jedi déchus (UFU)','Auto.',''],
+['Reine Amidala','A',21,'POW, MQG, JKA, Police de Coruscant','Auto.',''],
+["L'Étranger",'A',21,'Starkiller, Malicos, Rey (pilleuse), Plo Koon','Auto.','']],
+al:'CLS (≈ 90 %), Hondo GL (2/2), SLKR (2/2), Rey GL (2/2), 50R-T (≈ 90 %).'},
+{t:'c',nm:'Fennec',rq:'Fennec Shand + 4 persos',en:'Tuskens',tm:[
+['Rey GL','A',45,'Fennec + 3 Résistance','Auto.',''],
+['Bossk','B',16,'Fennec + chasseurs de primes','Auto.',''],
+['SEE','A',13,'Fennec + Sith','Auto.','']],
+al:'Maz (2/2), Hondo GL (2/2), JMK (2/2), JML (2/2), Omega (2/2).'},
+{t:'c',nm:'Jabba',rq:'Jabba + 4 persos',en:'V2 : Hondo et pirates',tm:[
+['Jabba','A',30,'Boba, Krrsantan, Garde du skiff, Boushh','Auto.','']]},
+{t:'f',nm:'Flotte',rq:'Exécuteur obligatoire',en:'Vaisseaux',tm:[
+['Exécuteur + Punishing One','B',25,'Punishing One, Hound\'s Tooth, Slave I, Razor Crest','Auto.',''],
+['Exécuteur sans Punishing One','C',-1,'chasseurs de primes','Auto.','']]}]},
+{id:'kashyyyk',nm:'Kashyyyk',ph:3,ln:'ls',md:'Les ennemis appellent des droïdes sondes.',ms:[
+{t:'s',nm:'Saw Gerrera',rq:'Saw + combattants rebelles R7',en:'Empire',tm:[
+['Saw + Drogan + Kyle','B',13,'Capitaine Rex, Luthen, Drogan, Kyle (omicron)','Viser au début.','ot'],
+['Saw + Kyle','B',7,'Kyle (omicron) + rebelles','Viser au début.','ot'],
+['Saw + Cara + Jyn','B',2,'Cara Dune, Jyn + rebelles','','']],
+al:'Saw + Drogan (≈ 75 %), autres variantes Saw (≈ 90 %).'},
+{t:'c',nm:'Gauche',rq:'5 côté lumineux ou neutre',en:'Troupes impériales',tm:[
+['Ahsoka GL','A',18,'Sabine Padawan, Huyang, Fulcrum, Hera','Auto.',''],
+['Leia GL','B',18,'Drogan, R2-D2 + 2','Auto.',''],
+['JMMW','A',9,'Jocasta, Garde du Temple, Depa (omicron) + 1','Auto.','o']],
+al:'Kelleran (2/2), JKCK (2/2), Omega (2/2), Cobb Vanth (≈ 90 %).'},
+{t:'c',nm:'Droite (Mara)',rq:'5 côté lumineux ou neutre',en:'V2 : Mara Jade',tm:[
+['Leia GL','A',34,'Drogan, R2-D2 + 2','Pause en vague 2 pour viser Mara.','p'],
+['Ahsoka GL','A',19,'Sabine Padawan, Huyang, Fulcrum + 1','Auto.',''],
+['JMMW','A',7,'Jedi + Depa (omicron)','Pause en vague 2.','op']],
+al:'Omega (2/2), Qui-Gon Ahsoka (≈ 75 %), JMK (50/50).'},
+{t:'c',nm:'Wookiees',rq:'5 Wookiees côté lumineux',en:'V2 : Neuvième Sœur',tm:[
+['Tarfful + Yoda & Chewie','B',15,'Wookiees','Auto.',''],
+['Tarfful + Zaalbar','B',1,'Wookiees','',''],
+['Tarfful sans Zaalbar','D',3,'Wookiees','À la main.','m']]},
+{t:'f',nm:'Flotte',rq:'Profondeur obligatoire',en:'Exécutrice',tm:[
+['Profondeur (Rogue One, sans Faucon)','B',8,'Outrider, Y-wing, Ghost, Rogue One, Phantom','Viser au début.','t'],
+['Profondeur (sans Faucon)','E',0,'Outrider, Y-wing, Ghost, Phantom','Viser au début.','t']]}]},
+{id:'zeffo',nm:'Zeffo',ph:3,ln:'ls',bonus:true,rl:7,md:"Noyau de puissance ancien : attaquer celui qui le porte l'étourdit mais lui fait passer le noyau. Droïdes sondes. Les spéciales des ennemis Empire font +10 % de dégâts et appellent des assistances.",ms:[
+{t:'c',nm:'Jedi',rq:'JKCK obligatoire + 4 Jedi',en:'Empire, gardiens de tombeau',tm:[
+['JKCK + Rebelles','A',12,'Rebelles','Auto.','o'],
+['JKCK + JML','A',7,'JML, Grand Maître Yoda, JKL, Shaak Ti','Omicron de chef obligatoire.',''],
+['JKCK + JML + Ezra','A',6,'JML, Ezra + 2','Auto.','o']],
+al:'JKCK + JMK ou Rey (≈ 90 %).'},
+{t:'s',nm:'Clones',rq:'5 clones R7',en:'Gardiens de tombeau (ne meurent que s\'ils sont étourdis)',tm:[
+['Cody','B',10,'clones','',''],
+['Rex','C',7,'clones','Viser au début.','t'],
+['Hunter','B',-1,'Bad Batch','','']]},
+{t:'c',nm:'UFU',rq:'5 UFU côté lumineux',en:'V2 : AT-ST',tm:[
+['Rey GL','B',12,'Cal Kestis (CAT), Ben Solo, Cere, Rey (Jedi)','Viser au début.','t'],
+['Ahsoka GL + CAT','C',4,'CAT + UFU','Viser au début.','t'],
+['Ahsoka GL sans CAT','D',3,'UFU','','']]},
+{t:'c',nm:'Combat',rq:'5 côté lumineux',en:'Droïdes Haxion, gardiens de tombeau',tm:[
+['Ahsoka GL','A',9,'Sabine Padawan, Huyang, Fulcrum + 1','Viser au début.','t'],
+['Boss Nass','A',8,'Gungans','Viser au début.','ot'],
+['Leia GL','C',7,'Drogan, R2-D2 + 2','À la main.','m']],
+al:'JMMW (2/2), JML + JKL (2/2), Satele (≈ 90 %).'},
+{t:'f',nm:'Flotte',rq:'Négociateur obligatoire',en:'Vaisseaux impériaux',nt:'Chaque spéciale ajoute 1 tour de recharge aux autres.',tm:[
+['Négociateur','C',11,'vaisseaux de la République','','']]}]},
+{id:'haven',nm:'Haven',ph:4,ln:'ds',md:"Vers cérébraux : −5 % de vie par cumul. La capacité accordée étourdit un allié pour retirer ses cumuls : l'utiliser à partir de 3 cumuls.",ms:[
+{t:'s',nm:'Inquisiteurs',rq:'Inquisitorius R8, dont la Troisième Sœur',en:'V2 : Sabine, Ezra, Chopper, Zeb',tm:[
+['Reva (Troisième Sœur)','A',8,'Marrok (omicron), GI, 7e Sœur, 5e Frère','Auto.','o']]},
+{t:'c',nm:'Milieu, bas et droite (×3)',rq:'5 côté obscur ou neutre',en:'V2 : Kanan, Ezra, Chopper, Rex',tm:[
+['Lord Vader','A',44,'clones côté obscur, Appo (omicron)','Auto.','o'],
+['SEE','B',28,'Malak, Dooku, Dark Revan, Bane','Demande tous les pelotons ; L\'Étranger peut remplacer Dooku.',''],
+['Hondo GL','A',27,'Brutus, Vane, Silvo + 1','Auto.','']],
+al:'Reva (2/2), DT Moff Gideon (2/2), Baylan (≈ 90 %), Maul (≈ 75 %), SLKR (≈ 75 %).'},
+{t:'c',nm:'Haut gauche (droïdes)',rq:'5 côté obscur ou neutre',en:'50R-T, 0-0-0, HK-47, T3-M4, BT-1',nt:'Nettement plus dure que les trois autres.',tm:[
+['Hondo GL','A',21,'Brutus, Vane, Silvo + 1','Il faut l\'ultime et tous les pelotons.',''],
+['DT Moff Gideon','A',10,'Dark Troopers, Gideon','Auto.','o'],
+['Hondo GL + Quiggold','B',1,'Quiggold + pirates','','o']],
+al:'Lord Vader (≈ 75 %), Darth Jar Jar (≈ 90 %).'}]},
+{id:'kessel',nm:'Kessel',ph:4,ln:'mx',md:"Chaque spéciale ajoute des cumuls de Confusion ; la capacité accordée « Esprit clair » les retire.",ms:[
+{t:'s',nm:"Qi'ra et L3-37",rq:"Qi'ra + L3-37 + 3 persos",en:'Esclavagistes de Kessel',tm:[
+['Leia GL','A',7,"Qi'ra, L3-37 + 2",'Auto.',''],
+['Baylan','A',0,"Qi'ra, L3-37 + 2",'Auto.','o'],
+['Ahsoka GL','A',2,"Qi'ra, L3-37 + 2",'Auto.','']],
+al:'Rey GL (2/2), Hondo GL (2/2), Dash Rendar (≈ 90 %).'},
+{t:'c',nm:'Combat générique (×2)',rq:'5 persos',en:'Empire et pirates',tm:[
+['JMK','A',25,'Padmé, Ahsoka (Snips), General Kenobi + 1 (CAT conseillé)','Auto.',''],
+["L'Étranger (Maul)",'A',22,'Maul (Hors-la-loi) + 3','Auto.',''],
+['Leia GL','A',21,'R2-D2, Drogan, Raddus + 1','Auto.','']],
+al:'Ahsoka GL (2/2), Hondo GL (2/2), Lord Vader (≈ 90 %), SEE (≈ 75 %).'},
+{t:'c',nm:'Jabba',rq:'Jabba + 4 persos',en:"V2 : Qi'ra, L3-37, Han jeune, Lando jeune, Chewbacca (Vandor)",tm:[
+['Jabba','A',11,'Krrsantan (indispensable) + cartel Hutt','Auto.','']]},
+{t:'f',nm:'Flotte',rq:'Ghost obligatoire',en:'Exécuteur (miroir)',tm:[
+['Exécuteur','C',55,'renforts : Xanadu Blood, Slave I, Punishing One, IG-2000','Attaques de base seulement ; soigner Hound\'s Tooth pour garder sa provocation.','m'],
+['Profondeur (Rogue One)','A',17,'Ghost obligatoire + Rogue One','À la main jusqu\'à l\'ultime.','m'],
+['Léviathan','E',2,'+ Ghost','À la main.','m']]}]},
+{id:'lothal',nm:'Lothal',ph:4,ln:'ls',md:"Les spéciales appellent une assistance ; les attaques hors tour donnent « Rebelle ». Les ennemis ont 5 cumuls de Rangs sans fin.",ms:[
+{t:'c',nm:'Combat',rq:'5 côté lumineux',en:'Empire',tm:[
+['Leia GL','A',19,'Han, Cassian, Raddus, R2-D2','Auto.',''],
+['JMK','A',7,'Padmé, Snips, GK + 1','Auto.',''],
+['Rey GL + 501e','B',6,'clones du 501e','Auto.','']],
+al:'Ahsoka GL (2/2), JMMW (2/2), Qui-Gon Ahsoka (≈ 75 %), GAS + Qui-Gon Ahsoka (≈ 90 %).'},
+{t:'c',nm:'Jedi',rq:'5 Jedi',en:'Inquisiteurs',tm:[
+['JMMW','B',14,'Jedi + Depa (omicron)','Auto.','o'],
+['JML + POW/MQG','A',9,'Padawan Obi-Wan (POW) ou Maître Qui-Gon (MQG) + Jedi','Auto.',''],
+['Satele','A',8,'JKR, Bastila, Jolee, Juhani','Auto.','']],
+al:'JMMW (2/2), JMK + POW/MQG (2/2), GAS (≈ 90 %).'},
+{t:'c',nm:'Phénix',rq:'5 Phénix',en:'V2 : Thrawn + Death Troopers',nt:'Chopper et Rex sont probablement indispensables.',tm:[
+['Phénix (Hera)','B',-7,'Kanan, Ezra, Sabine, Chopper / Rex','','']]},
+{t:'f',nm:'Flotte',rq:'Vaisseaux côté lumineux 7★',en:'Vaisseaux impériaux',nt:'Garder le Ghost si Kessel en a encore besoin.',tm:[
+['Négociateur','A',22,'vaisseaux de la République','Auto.',''],
+['Profondeur','A',15,'Outrider, Y-wing, Rogue One + 2','Auto.',''],
+['Accueil Un (Faucon)','A',10,'Faucon de Han + rebelles','Auto.','']],
+al:'Accueil Un avec B-wing (≈ 90 %), Raddus (≈ 75 %).'}]},
+{id:'mandalore',nm:'Mandalore',ph:4,ln:'mx',bonus:true,rl:8,md:'Les ennemis appellent des droïdes sondes.',ms:[
+{t:'c',nm:'Combat',rq:'5 persos',en:'V1 : Veers · V2 : Moff Gideon',tm:[
+['JMMW','B',16,'Jedi + Depa (omicron)','Demande tous les pelotons.','o'],
+["L'Étranger",'B',14,'Maul (Hors-la-loi), Starkiller, GK, Cal','Auto.',''],
+['Reva (Troisième Sœur)','A',10,'Inquisiteurs','Auto.','o']],
+al:'Maz (≈ 90 %), JMK (≈ 75 %), Finn omicron (≈ 90 %), Hondo GL (2/2), CLS (≈ 90 %).'},
+{t:'c',nm:'DT Moff Gideon',rq:'DT Moff Gideon + 4 persos',en:'V1 : Maul et Mandaloriens · V2 : équipe de Bo-Katan (Mand\'alor)',tm:[
+['DT Moff Gideon','A',9,'Dark Troopers','Auto.','o'],
+['DT Moff Gideon + SEE','B',0,'+ Sith','',''],
+['DT Moff Gideon + Lord Vader','B',-9,'+ Empire','','o']]},
+{t:'c',nm:'Bo-Katan',rq:"5 Mandaloriens R9, dont Bo-Katan (Mand'alor)",en:'V2 : DT Moff Gideon',tm:[
+['Bo-Katan + Mando GL','B',0,'Mando GL + Mandaloriens','','o'],
+['Bo-Katan','B',-5,'Mandaloriens','À la main.','m']]},
+{t:'f',nm:'Flotte',rq:'Gauntlet obligatoire',en:'Négociateur, Anakin, Marauder, Y-wing',tm:[
+['Léviathan','A',25,'+ Gauntlet','Auto.',''],
+['Exécutrice','D',6,'+ Gauntlet','À la main.','m'],
+['Chimère','E',2,'+ Gauntlet','À la main.','m']],
+al:'Exécuteur (≈ 90 %), Profondeur (≈ 90 %).'}]},
+{id:'malachor',nm:'Malachor',ph:5,ln:'ds',rl:9,md:"Capacité accordée : les autres alliés perdent 25 % de vie et de protection max ; le lanceur gagne +5 % d'attaque par allié et un tour bonus.",ms:[
+{t:'c',nm:'Haut milieu',rq:'5 côté obscur ou neutre',en:'Rebelles (Phénix, Fulcrum)',tm:[
+['Lord Vader','A',11,'Empire','Auto.','o'],
+['SEE','C',3,'Sith','Auto.',''],
+['SLKR','C',3,'Premier Ordre','À la main.','m']],
+al:'Grandes Mères (≈ 90 %), Hondo GL (≈ 90 %), Tarkin (≈ 75 %).'},
+{t:'c',nm:'Droite',rq:'5 côté obscur ou neutre',en:'Rebelles (Phénix, Fulcrum)',tm:[
+['Hondo GL','A',8,'Brutus, Vane, Silvo + 1','2/2 à la main, 1/2 en auto.','m'],
+['Lord Vader','C',2,'Empire','Auto.','o'],
+['Hondo GL + Vane (omicron)','B',2,'pirates','','o']],
+al:'Darth Jar Jar (≈ 90 %), SLKR (≈ 90 %), Enoch omicron (≈ 90 %), Tarkin (50/50).'},
+{t:'c',nm:'Gauche',rq:'5 côté obscur ou neutre',en:'Rebelles (Phénix, Fulcrum)',tm:[
+['Lord Vader','A',4,'Empire','Auto.','o'],
+['Hondo GL','B',3,'Brutus, Vane, Silvo + 1','Pause : finir Fulcrum et Zeb quand ils sont à 1 PV.','p'],
+['SEE','C',2,'Sith','','']],
+al:'SLKR (≈ 90 %), Aphra (≈ 90 %), Veers (≈ 90 %).'},
+{t:'s',nm:'Inquisiteurs',rq:'8e Frère, 5e Frère et 7e Sœur obligatoires',en:'V1 : Fulcrum · V2 : Maul, Ezra',tm:[
+['5e Frère','B',1,'8e Frère, 7e Sœur + 2 Inquisiteurs','','o']]}]},
+{id:'vandor',nm:'Vandor',ph:5,ln:'mx',md:"Vos unités sont immunisées aux soins en permanence et subissent des dégâts à chaque tour ennemi. Une caisse indestructible apparaît dans votre équipe : la frapper rend 50 % de vie et de protection et retire les dégâts sur la durée.",ms:[
+{t:'c',nm:'Haut droite (troupes)',rq:'5 persos',en:'Troupes impériales, pilote de TIE, commandant',tm:[
+['Ahsoka GL','A',25,'Sabine Padawan, Huyang, Fulcrum + 1','Viser le pilote de TIE, puis le commandant.','t'],
+['Lord Vader','A',2,'Empire','Auto.','o'],
+['Hondo GL','A',2,'Brutus, Vane, Silvo + 1','Auto.','']],
+al:'Leia GL (≈ 90 %), Carson Teva omicron (≈ 90 %).'},
+{t:'c',nm:'Bas gauche (Enfys Nest)',rq:'5 persos',en:'V2 : Enfys Nest et Cloud-Riders',tm:[
+['JMK','B',12,'Padmé, Snips, GK, CAT','Garder l\'élimination instantanée de CAT pour Enfys Nest.','m'],
+['Leia GL','B',8,'Drogan, R2-D2 + 2','Auto.',''],
+['Hondo GL','A',3,'Brutus, Vane, Silvo + 1','Auto.','']],
+al:'SEE (≈ 90 %), Boss Nass (≈ 90 %), Cobb Vanth (≈ 90 %).'},
+{t:'c',nm:'Jabba',rq:'Jabba + 4 persos',en:'Cloud-Riders',tm:[
+['Jabba (attaques de base)','B',1,'cartel Hutt','',''],
+['Jabba + Remnant','B',0,'Empire Remnant','','o'],
+['Jabba + chasseurs de primes','B',0,'chasseurs de primes','','']]},
+{t:'s',nm:'Han jeune',rq:'Han jeune + Chewbacca (Vandor), R9',en:'Cloud-Riders',nt:'Peu de votes pour l\'instant.',tm:[
+['Dash Rendar','B',0,"Jaxxon (omicron), Qi'ra + Han jeune, Chewbacca (Vandor)",'','o'],
+['Ahsoka GL','B',-6,'+ Han jeune, Chewbacca (Vandor)','','']]},
+{t:'f',nm:'Flotte',rq:'Vaisseaux 7★',en:'Vaisseaux',nt:"+100 % de contre-attaque ; les spéciales donnent 15 % de jauge de tour à un ennemi.",tm:[
+['Exécuteur','A',14,'chasseurs de primes + Razor Crest','Auto.',''],
+['Profondeur (Rogue One)','A',2,'Outrider, Y-wing, Rogue One + 2','Auto.',''],
+['Profondeur (Rogue One, sans Faucon)','C',1,'Outrider, Y-wing, Ghost, Rogue One, Phantom','','']],
+al:'Léviathan (≈ 75 %), Exécuteur sans Razor Crest (2/2).'}]},
+{id:'kafrene',nm:'Ring de Kafrene',ph:5,ln:'ls',md:"Un informateur caché sur un allié et sur un ennemi ; droïdes sondes ; un chef Empire ennemi gagne de la vie et fait provoquer son allié le plus fort.",ms:[
+{t:'c',nm:'Haut gauche',rq:'5 côté lumineux',en:'Empire',tm:[
+['Ahsoka GL','A',6,'Sabine Padawan, Huyang, Fulcrum + 1','Auto.',''],
+['Leia GL','B',3,'Drogan, R2-D2 + 2','Auto.',''],
+['JMMW','A',2,'Jedi + Depa (omicron)','Auto.','o']],
+al:'JMK (≈ 75 %), Padmé (≈ 90 %), JML (≈ 90 %), Omega (2/2).'},
+{t:'c',nm:'Haut milieu',rq:'5 côté lumineux',en:'Empire',tm:[
+['JMK','B',8,'Padmé, Snips, GK + 1','Auto.',''],
+['Leia GL','A',5,'Drogan, R2-D2 + 2','Auto.',''],
+['Carson Teva (omicron)','B',1,'Ward, R5-D4, Grogu & Anzellans, Zeb','','o']],
+al:'Omega (2/2), Mando GL (2/2), JMMW (2/2), Qui-Gon Ahsoka (≈ 75 %).'},
+{t:'c',nm:'Bas (Mara)',rq:'5 côté lumineux',en:'Mara Jade',tm:[
+['JMMW','A',6,'Jedi + Depa (omicron)','Auto.','o'],
+['Boss Nass','A',1,'Gungans','Auto.','o'],
+['Omega + mercenaires','A',1,'Bad Batch','Pause en vague 2.','op']],
+al:'Ahsoka GL (≈ 90 %), JKCK + JMMW (≈ 90 %), Mando GL (≈ 90 %).'},
+{t:'c',nm:'Cassian',rq:'Cassian + K-2SO + 3 persos',en:'V2 : stormtroopers avec 30 Rangs sans fin',nt:'Il faut empêcher la résurrection (ex. Raddus).',tm:[
+['JKCK (omicron) + JML','B',1,'Cassian, K-2SO + JML + 1','','o'],
+['JKCK (omicron) + Rey','B',1,'Cassian, K-2SO + Rey + 1','','o'],
+['Raddus','B',-5,'Cassian, K-2SO + 2','À la main.','m']]},
+{t:'f',nm:'Flotte',rq:'Vaisseaux côté lumineux 7★',en:'Faux et vaisseaux impériaux',tm:[
+['Profondeur (Rogue One)','A',10,'Outrider, Y-wing, Rogue One + 2','Viser la Faux.','t'],
+['Accueil Un (B-wing)','C',10,'B-wing + rebelles','À la main.','m'],
+['Profondeur sans Rogue One','E',1,'Outrider, Y-wing + 3','À la main.','m']]}]},
+{id:'etoile',nm:'Étoile de la Mort',ph:6,ln:'ds',md:"Capacité accordée : élimination instantanée (sans résurrection), qui se charge de 5 % par tour.",ms:[
+{t:'c',nm:'Générique gauche',rq:'5 côté obscur ou neutre',en:'Rebelles',tm:[
+['Hondo GL','A',2,'Brutus, Vane, Silvo + 1','Viser au début.','t'],
+['Tarkin + clones','A',0,'clones côté obscur','Auto.','o'],
+['Veers','A',0,'Piett, Dark Trooper + Empire','Marquer le Dark Trooper avec Piett.','t']],
+al:"SLKR + L'Étranger, Maul, Grandes Mères (≈ 90 %)."},
+{t:'c',nm:'Générique droite',rq:'5 côté obscur ou neutre',en:'Mêmes ennemis que la mission de gauche (selon Genskaar)',nt:'Pas encore d\'équipe notée : essayer les équipes de la mission de gauche.',tm:[]},
+{t:'c',nm:'Iden',rq:'Iden Versio + 4 côté obscur',en:'Rebelles',tm:[
+['Iden','B',-2,'SLKR, Zombie, Soldat de la Nuit, Death Trooper (Peridea)','À la main.','m']]},
+{t:'s',nm:'Dark Vador seul',rq:'Dark Vador R9, seul',en:'Rebelles',nt:'Pour l\'instant seule 1 victoire sur 2 paraît possible.',tm:[
+['Dark Vador','B',2,'seul','À la main.','m']]},
+{t:'f',nm:'Flotte',rq:'TIE Fighter impérial obligatoire',en:'Home One et rebelles',tm:[
+['Exécutrice (Faucheur)','C',2,'+ TIE Fighter impérial','',''],
+['Exécutrice','E',-1,'+ TIE Fighter impérial','À la main.','m']]}]},
+{id:'hoth',nm:'Hoth',ph:6,ln:'mx',md:"Engelure : un cumul par tour, mort à 10 cumuls ; une capacité accordée en retire 2. Les unités commencent avec « Tempête mortelle ».",ms:[
+{t:'c',nm:'Haut milieu (Wampas)',rq:'5 persos',en:'Wampas',tm:[
+['Boss Nass','B',3,'Gungans','','o'],
+['Bo-Katan','B',0,'Mandaloriens','',''],
+['Reine Amidala','B',0,'MQG, POW + 2 non GL, non vauriens','POW ignore la protection des Wampas.','']],
+al:'Ahsoka GL (≈ 90 %), Satele (≈ 90 %).'},
+{t:'c',nm:'Bas gauche (cartel)',rq:'5 persos',en:'Cartel',tm:[
+['Hondo GL','B',2,'Brutus, Vane, Silvo + 1','',''],
+["L'Étranger",'B',0,'Maul (Hors-la-loi) + 3','À la main.','m'],
+['Maz Kanata','B',-1,'pirates','','']]},
+{t:'c',nm:'Jabba',rq:'Jabba + 4 persos',en:'V2 : Dash Rendar',tm:[
+['Jabba','B',-1,'cartel Hutt','À la main.','m'],
+['Jabba + Garde gamorréen (omicron)','B',-1,'cartel Hutt','','o']]},
+{t:'c',nm:'Aphra',rq:'Aphra, BT-1 et 0-0-0 obligatoires',en:'V2 : Sana, Chewbacca, Rolo, C-3PO, Han',nt:'Pas encore d\'équipe notée. Genskaar proposait Aphra, BT-1, 0-0-0, IG-88, HK-47.',tm:[]},
+{t:'f',nm:'Flotte',rq:'Vaisseaux 7★',en:'Vaisseaux rebelles',tm:[
+['Léviathan','B',2,'Sith Fighter, Fury, Bombardier B-28, Mark VI, TIE Dagger','','']]}]},
+{id:'scarif',nm:'Scarif',ph:6,ln:'ls',md:"Tous les 10 tours, gros dégâts sur toutes les unités. Les ennemis ont 5 cumuls de Rangs sans fin.",ms:[
+{t:'c',nm:'Combat générique (×2)',rq:'5 côté lumineux',en:'Empire',tm:[
+['JMMW','B',3,'Jedi','',''],
+['JMMW + Depa (omicron)','B',3,'Jedi','','o'],
+['Omega (Fugitive)','B',1,'Bad Batch','','']],
+al:'Carson Teva, Cassian (infiltré), Ahsoka GL, Mando GL (≈ 90 %).'},
+{t:'c',nm:'Baze',rq:'Baze, Chirrut et éclaireur de Scarif obligatoires',en:'Empire',tm:[
+['Leia GL','B',-1,'Drogan, éclaireur de Scarif, Baze, Chirrut','','']]},
+{t:'c',nm:'Cassian',rq:'Cassian, K-2SO et Pao obligatoires',en:'Empire',tm:[
+['JKCK (omicron)','B',0,'Okk, Cassian, K-2SO, Pao','','o'],
+['Leia GL','B',-2,'R2-D2 + Cassian, K-2SO, Pao','2/2 possible à la main.','']]},
+{t:'f',nm:'Flotte',rq:'Profondeur obligatoire',en:'Vaisseaux impériaux',tm:[
+['Profondeur','B',5,'Y-wing, Faucon, Outrider, Rogue One, U-wing de Cassian, Ghost, Phantom','',''],
+['Profondeur (Bistan)','B',5,'U-wing de Bistan + rebelles','','']]}]}
+];
+// Données complémentaires par planète : position sur la carte galactique (xy), couleurs de la planète (pal),
+// récompenses standard [vague 1, vague 2, flotte], position des icônes sur la vue planète (pos : [haut %, gauche %], repris de Genskaar),
+// et pour chaque mission (même ordre que P) : [étiquette courte, icônes, vague 1, vague 2, récompense spéciale].
+const NS1='2 Nightsister Acolytes (C), Nightsister Initiate, Nightsister Zombie, Nightsister Spirit',NS2='Mother Talzin (C), Old Daka, Nightsister Acolyte, Nightsister Zombie, Nightsister Spirit';
+const SEP1='Command Battle Droid (C), 2 Magnaguards, B2, B1, Droideka';
+const ST1='Stormtrooper Commander (C), Stormtrooper, TIE Pilot, Recon Trooper, Scout Trooper';
+const IO1='Imperial Officer (C), Stormtrooper Commander, Stormtrooper, Recon Trooper, Range Trooper';
+const PU1='Stormtrooper Commando (C), 2 Purge Troopers, Stormtrooper, Recon Trooper';
+const KS1='Stormtrooper Commander (C), Stormtrooper, Recon Trooper, Scout Trooper';
+const PK1='3 Pike Sentinels (C), Pirate Spy, Pirate Saboteur, Pirate Leader',PK2='3 Pike Sentinels (C), Pirate Spy, Pirate Saboteur, Pirate Enforcer';
+const LO1='Stormtrooper Commander (C), Stormtrooper, Recon Trooper, 2 Scout Troopers';
+const RB1='Rebel Officer (C), 2 Rebel Pilots, 2 Rebel Soldiers';
+const KF1='Stormtrooper Commander (C), Stormtrooper, Death Trooper, Scout Trooper, Recon Trooper';
+const CT1='Mob Enforcer (C), 2 Cartel Spies, 2 Cartel Bruisers, Cartel Saboteur';
+const SCA='À confirmer : stormtroopers, AT-ST Drivers, Death Troopers, officiers impériaux, Shoretroopers, Krennic, Scout Troopers';
+const TIE5='Chimaera, TIE Advanced X1, TIE Bomber, TIE Fighter, TIE Interceptor (renfort)';
+const R1=['100 000','200 000','400 000'],R2=['125 000','250 000','500 000'],R3=['162 500','341 250','682 500'],R4=['219 375','493 594','987 188'],R5=['307 125','721 744','1 443 488'],R6=['460 668','1 151 719','2 303 438'];
+const X={
+mustafar:{xy:[506,560],pal:['#ffb36b','#d2451e','#4a0d06'],rw:R1,pos:{c1:[56,46],c2:[28,26],c3:[56,18],c5:[35,40],c6:[26,55],c7:[48,33]},m:[
+ ['Nute',['c3'],SEP1,'Nute Gunray (C), 2 Magnaguards, 2 B2, Security Battle Droid'],
+ ['Wat',['c1'],SEP1,'Wat Tambor (C), 2 Magnaguards, 2 B2, Security Battle Droid'],
+ ['Géonosiens',['c5'],SEP1,'Geonosian Brood Alpha (C), Geo Spy, Geo Soldier, Poggle, Sun Fac'],
+ ['Lord Vader',['c2'],'Wat Tambor (C), Nute Gunray, Poggle','Jedi Master Kenobi'],
+ ['Flotte',['c6'],'Malevolence, Hyena Bomber, Vulture Droid, Geo Starfighter']]},
+corellia:{xy:[621,500],pal:['#c9d8e8','#5d7ea3','#1b2a3d'],rw:R1,pos:{c1:[36,50],c2:[20,44],c3:[38,38],c5:[63,29],c6:[64,53],c7:[38,29]},m:[
+ ["Qi'ra",['c5'],ST1,'General Veers (C), Colonel Starck, Stormtrooper Commander, 2 Stormtroopers, TIE Pilot','15 GET3'],
+ ['Combat',['c3'],ST1,'Imperial Officer (C), Stormtrooper Commander, Stormtrooper, TIE Pilot, Recon Trooper, Scout Trooper'],
+ ['Jabba',['c1'],'Mob Enforcer (C), Cartel Spy, 2 Cartel Bruisers, Cartel Saboteur',"Qi'ra (C), Young Han, Cartel Bruiser, Cartel Spy, Cartel Saboteur"],
+ ['Aphra',['c2'],ST1,'Imperial Officer (C), Stormtrooper Commander, Stormtrooper, Recon Trooper, Scout Trooper'],
+ ['Flotte',['c6'],'Executrix, TIE Advanced X1, TIE Bomber, TIE Fighter, TIE Interceptor (renfort)']]},
+coruscant:{xy:[732,560],pal:['#ffd98a','#4c5e86','#141a2e'],rw:R1,pos:{c1:[40,60],c2:[22,53],c3:[39,38],c5:[55,26],c6:[21,25],c7:[52,48]},m:[
+ ['Générique',['c3','c5'],'Clone Commander (C), ARC Trooper, Clone Medic, Clone Trooper, Clone Sharpshooter','Clone Commander (C), ARC Trooper, 2 Clone Medics, Clone Trooper, Clone Sharpshooter'],
+ ['Mace et Kit',['c1'],'Clone Commander (C), 2 Royal Guards, Clone Medic, Clone Sharpshooter','Darth Sidious (C), Jedi Knight Anakin, 2 Royal Guards, Clone Medic, Clone Sharpshooter'],
+ ['Jedi',['c2'],'Clone Commander (C), ARC Trooper, Clone Medic, Clone Trooper, Clone Sharpshooter','Lord Vader sans ultime (C), Clone Commander, ARC Trooper, Clone Medic, Clone Sharpshooter'],
+ ['Flotte',['c6'],'Endurance, BTL-B Y-wing, ARC-170 de Rex, ARC-170 du sergent clone']]},
+geonosis:{xy:[456,475],pal:['#f3b47a','#b5612f','#3d1a0c'],rw:R2,pos:{c1:[36,53],c2:[71,32],c3:[59,20],c5:[55,42],c6:[77,55],c7:[38,27]},m:[
+ ['Nexu',['c1'],'Geonosian Brood Alpha (C), Geo Spy, Geo Soldier, Poggle, Sun Fac','Nexu'],
+ ['Acklay',['c2'],'Acklay',null,'250 000 (une seule vague)'],
+ ['Reek',['c3'],'Geonosian Brood Alpha, Geonosian Soldier, Reek',null,'250 000 (une seule vague)'],
+ ['Géonosiens',['c5'],'3 Partisan Fighters, 2 Rebel Spies','Kanan (C), Ezra, Chopper, Rex, Partisan Fighter'],
+ ['Flotte',['c6'],"Malevolence, Sun Fac's Starfighter, Geo Spy's Starfighter, Geo Starfighter"]]},
+felucia:{xy:[658,392],pal:['#e9f28a','#7aa83a','#203b12'],rw:R2,pos:{c1:[56,55],c2:[44,24],c3:[45,48],c5:[63,29],c6:[22,61],c7:[50,38]},m:[
+ ['Hondo',['c5'],IO1,'Grand Moff Tarkin (C), Imperial Officer, Stormtrooper Commander, Stormtrooper, Recon Trooper, Range Trooper'],
+ ['Lando jeune',['c2'],IO1,'Iden Versio (C), Stormtrooper Commander, Stormtrooper, Recon Trooper, Range Trooper, Scout Trooper'],
+ ['Jabba',['c1'],IO1,'Imperial Officer (C), Stormtrooper Commander, Stormtrooper, Recon Trooper, Range Trooper, Scout Trooper'],
+ ['Combat',['c3'],'Pirate Leader (C), Pirate Enforcer, Pirate Saboteur, Pirate Spy, Pirate Bruiser','Hondo Ohnaka (C), Pirate Enforcer, Pirate Saboteur, Pirate Spy, Pirate Bruiser'],
+ ['Flotte',['c6'],TIE5]]},
+bracca:{xy:[783,477],pal:['#d9b9a0','#8a6a58','#2c211c'],rw:R2,pos:{c1:[38,55],c2:[29,44],c3:[31,24],c4:[61,26],c6:[19,61],c7:[46,34]},m:[
+ ['Crosshair',['c3'],PU1,'Crosshair, 2 Purge Troopers, Stormtrooper, Stormtrooper Commando'],
+ ['2e Sœur',['c1'],PU1,'Second Sister, 3 Purge Troopers, Stormtrooper'],
+ ['Cere et Cal',['c4'],'2 Purge Troopers','Second Sister (C), Purge Trooper','50 GET2'],
+ ['Jedi',['c2'],PU1,'Ninth Sister (C), 3 Purge Troopers, Stormtrooper'],
+ ['Flotte',['c6'],'Chimaera, TIE Advanced X1, Scythe, TIE Fighter, TIE Interceptor (renfort)']]},
+dathomir:{xy:[319,485],pal:['#f08a8a','#9c2c3a','#2a0a10'],rw:R3,pos:{c1:[35,55],c2:[44,44],c3:[63,35],c6:[55,58],c7:[45,28],c8:[62,21]},m:[
+ ['Générique',['c2','c6'],NS1,NS2],
+ ['Empire',['c3'],NS1,NS2],
+ ['Aphra',['c1'],NS1,NS2],
+ ['Merrin',['c8'],"Hondo Ohnaka (C), IG-88, 2 Jabba's Enforcers, Weequay Saboteur","Maul (C), Qi'ra, Dash Rendar, Cartel Spy, Cartel Bruiser",'50 GET2']]},
+tatooine:{xy:[596,307],pal:['#fbe3a6','#d0a35a','#5b3d17'],rw:R3,pos:{c1:[22,60],c2:[34,42],c3:[56,23],c4:[64,46],c5:[64,30],c6:[32,28],c7:[49,35]},m:[
+ ['Dragon krayt',['c5'],'Dragon krayt',null,'50 GET2'],
+ ['Reva',['c4'],'Chief Nebit (C), Jawa Scavenger, Jawa Engineer, Jawa, Dathcha','Jedi Master Kenobi','1 fragment de Reva'],
+ ['Combat',['c6'],'Sandtrooper Commander (C), 2 Sandtroopers, 2 Sandtrooper Scouts','Imperial Officer, 2 Sandtroopers, 2 Sandtrooper Scouts, Sandtrooper Commander'],
+ ['Fennec',['c3'],'Tusken Elder, Tusken Brute, 2 Tusken Raiders, Tusken Shaman','Comme la vague 1'],
+ ['Jabba',['c2'],'2 Pirate Leaders (C), Pirate Spy, Pirate Bruiser, Pirate Enforcer, Pirate Saboteur','Hondo Ohnaka (C), Pirate Leader, Pirate Spy, Pirate Bruiser, Pirate Enforcer, Pirate Saboteur'],
+ ['Flotte',['c1'],TIE5]]},
+kashyyyk:{xy:[933,477],pal:['#b9e6a0','#3f8a43','#10260f'],rw:R3,pos:{c1:[65,52],c2:[34,45],c3:[60,20],c6:[32,25],c7:[45,35],c8:[49,27]},m:[
+ ['Saw',['c8'],'AT-ST Driver (C), 2 Purge Troopers, Imperial Officer, Recon Trooper','Stormtrooper Commander (C), Recon Trooper, AT-ST Driver, Purge Trooper, Imperial Officer','50 GET2'],
+ ['Gauche',['c3'],KS1,'Imperial Officer (C), Stormtrooper Commander, Stormtrooper, Recon Trooper, TIE Pilot, Scout Trooper'],
+ ['Mara',['c2'],KS1,'Mara Jade (C), 2 Purge Troopers, Stormtrooper Commander, Stormtrooper, Recon Trooper'],
+ ['Wookiees',['c6'],KS1,'Ninth Sister (C), 2 Purge Troopers'],
+ ['Flotte',['c1'],'Executrix, TIE Advanced X1, Scythe, TIE Fighter, TIE Interceptor (renfort)']]},
+zeffo:{xy:[783,340],pal:['#d8e8d0','#7f9a86','#26332b'],rw:R3,pos:{c1:[72,50],c2:[38,49],c3:[58,21],c6:[58,43],c7:[34,26],c8:[71,32]},m:[
+ ['JKCK',['c8'],'Purge Trooper (C), 2 KX Security Droids, 2 Stormtroopers','Second Sister (C), 2 Purge Troopers','487 500 · 1 023 750'],
+ ['Clones',['c3'],'Miktrull Tomb Guardian (C), 2 Eilram Tomb Guardians','Jedi General Chiata (C), Padawan Marseph','50 GET2'],
+ ['UFU',['c2'],'Stormtrooper Commando (C), 2 Purge Troopers, 2 KX Security Droids','Imperial AT-ST'],
+ ['Combat',['c6'],'Haxion Brood Droid Captain (C), 2 Haxion Brood Bounty Droids, 3 Bounty Hunters','Miktrull Tomb Guardian (C), 2 Eilram Tomb Guardians'],
+ ['Flotte',['c1'],'Malevolence, Hyena Bomber, Vulture Droid']]},
+haven:{xy:[256,385],pal:['#cfd6e4','#7c8798','#262c38'],rw:R4,pos:{c1:[47,50],c2:[16,47],c3:[52,19],c4:[32,10],c6:[24,25],c7:[22,37]},m:[
+ ['Inquisiteurs',['c3'],'3 Partisan Fighters (C), 2 Rebel Spies','Sabine (C), Ezra, Chopper, Zeb','20 GET3'],
+ ['Générique',['c1','c2','c6'],'3 Partisan Fighters (C), 2 Rebel Spies','Kanan (C), Ezra, Chopper, Rex, Partisan Fighter'],
+ ['Droïdes',['c4'],'50R-T, 0-0-0, HK-47, T3-M4, BT-1']]},
+kessel:{xy:[720,225],pal:['#d6c3b0','#6f5b4c','#211a15'],rw:R4,pos:{c1:[65,68],c2:[39,55],c3:[60,30],c4:[57,50],c6:[32,29],c7:[44,35]},m:[
+ ["Qi'ra et L3",['c3'],PK1,PK2,'20 GET3'],
+ ['Générique',['c2','c6'],PK1,PK2],
+ ['Jabba',['c4'],PK1,"Qi'ra, L3-37, Young Han, Young Lando, Vandor Chewbacca, Pirate Leader"],
+ ['Flotte',['c1'],"Executor, Hound's Tooth, Xanadu Blood, Razor Crest ; Slave I et IG-2000 en renfort"]]},
+lothal:{xy:[996,392],pal:['#e8e2a6','#8fae5a','#2d3b1b'],rw:R4,pos:{c1:[69,35],c2:[26,49],c3:[63,21],c6:[28,18],c7:[52,43]},m:[
+ ['Combat',['c2'],LO1,'Imperial Officer (C), Stormtrooper Commander, Stormtrooper, Recon Trooper, 2 Scout Troopers'],
+ ['Jedi',['c1'],LO1,'Imperial Officer (C), Stormtrooper Commander, Stormtrooper, Recon Trooper, 2 Scout Troopers'],
+ ['Phénix',['c3'],LO1,'Grand Admiral Thrawn (C), 2 Death Troopers, Stormtrooper Commando, Stormtrooper'],
+ ['Flotte',['c6'],TIE5]]},
+mandalore:{xy:[508,232],pal:['#e8e1d0','#a29a86','#3a352b'],rw:R4,pos:{c1:[70,56],c2:[39,53],c3:[70,33],c6:[55,45],c7:[44,30]},m:[
+ ['Combat',['c2'],'Veers (C), Death Trooper, 2 Stormtroopers, Scout Trooper','Moff Gideon (C), Dark Trooper, Death Trooper, Scout Trooper, Stormtrooper'],
+ ['DT Gideon',['c6'],'Maul (C), Canderous, Jango Fett, Imperial Super Commando, Gar Saxon',"Bo-Katan Mand'alor (C), Armorer, Mando Beskar, Paz Vizsla, IG-12 & Grogu"],
+ ['Bo-Katan',['c3'],'Veers (C), Death Trooper, 2 Stormtroopers, Scout Trooper','Dark Trooper Moff Gideon (C), Moff Gideon, Death Trooper, Scout Trooper, Stormtrooper','658 125 · 1 480 782'],
+ ['Flotte',['c1'],"Negotiator, Anakin's Starfighter, Marauder, Republic Y-wing"]]},
+malachor:{xy:[238,262],pal:['#c9b8e8','#5e4c86','#1a1430'],rw:R5,pos:{c1:[51,15],c2:[41,45],c4:[59,41],c6:[32,20],c7:[55,25]},m:[
+ ['Haut milieu',['c6'],RB1,'Hera (C), Sabine, Chopper'],
+ ['Droite',['c2'],RB1,'Hera (C), Zeb, Sabine, Chopper, Fulcrum, Kanan'],
+ ['Gauche',['c1'],RB1,'Kanan (C), Ahsoka Tano (Fulcrum), Zeb'],
+ ['Inquisiteurs',['c4'],'Ahsoka Tano (Fulcrum)','Maul (C), Ezra']]},
+vandor:{xy:[658,130],pal:['#f2f6fb','#a9c3d9','#3b5266'],rw:R5,pos:{c1:[67,54],c2:[30,50],c3:[54,29],c4:[70,24],c6:[50,45],c7:[42,36]},m:[
+ ['Troupes',['c2'],'Stormtrooper Commander (C), Stormtrooper, 2 Range Troopers, TIE Pilot + caisse','Imperial Officer (C), Stormtrooper, Stormtrooper Commando, 2 Range Troopers, TIE Pilot'],
+ ['Enfys Nest',['c4'],'Cartel Spy (C), 2 Cartel Bruisers, 2 Cartel Saboteurs + caisse','Enfys Nest (C), 2 Cartel Bruisers, 2 Cartel Spies, Cartel Saboteur'],
+ ['Jabba',['c6'],'3 Pike Sentinels (C), Pirate Spy, Pirate Enforcer + caisse',PK2],
+ ['Han jeune',['c3'],'2 Range Troopers (C), 2 Snowtrooper Scouts, Snowtrooper Commander + caisse','Comme la vague 1','20 GET3'],
+ ['Flotte',['c1'],"Executor, Hound's Tooth, Xanadu Blood, Razor Crest ; IG-2000 et Slave I en renfort"]]},
+kafrene:{xy:[996,257],pal:['#d9c9b8','#85705d','#2a221b'],rw:R5,pos:{c1:[27,55],c2:[20,42],c3:[20,25],c4:[65,46],c6:[35,22],c7:[35,36]},m:[
+ ['Haut gauche',['c3'],'Mob Enforcer (C), 2 Cartel Bruisers, 2 Cartel Spies, Cartel Saboteur','Comme la vague 1'],
+ ['Haut milieu',['c6'],KF1,'Imperial Officer (C), Death Trooper, Stormtrooper Commander, Stormtrooper, Recon Trooper'],
+ ['Mara',['c4'],KF1,'Mara Jade (C), Death Trooper, Stormtrooper Commander, Stormtrooper, Recon Trooper, Scout Trooper'],
+ ['Cassian',['c2'],KF1,'Stormtrooper Commander (C), 4 Stormtroopers avec 30 Rangs sans fin'],
+ ['Flotte',['c1'],'Executrix, TIE Advanced X1, TIE Fighter, Scythe, TIE Bomber, TIE Interceptor (renfort)']]},
+etoile:{xy:[256,155],pal:['#e4e7ec','#8d939c','#2a2e35'],rw:R6,pos:{c1:[28,58],c2:[28,47],c3:[61,29],c4:[57,50],c6:[50,19],c7:[40,33]},m:[
+ ['Gauche',['c3'],'Rebel Officer (C), 3 Rebel Soldiers, 2 Rebel Pilots','Comme la vague 1'],
+ ['Droite',['c4'],'Rebel Officer (C), 3 Rebel Soldiers, 2 Rebel Pilots','Comme la vague 1'],
+ ['Iden',['c6'],'À confirmer : Luke, R2-D2, C-3PO, Han (stormtrooper), Leia, Chewbacca'],
+ ['Dark Vador',['c2'],'À confirmer : Rebel Officer, Rebel Soldier, Old Ben'],
+ ['Flotte',['c1'],'Home One, Rebel X-wing, X-wing de Wedge, X-wing de Biggs, Phantom II, Faucon de Han']]},
+hoth:{xy:[770,73],pal:['#ffffff','#cfe0ee','#5d7488'],rw:R6,pos:{c1:[25,58],c2:[27,42],c3:[60,28],c4:[44,50],c6:[32,25],c7:[44,35]},m:[
+ ['Wampas',['c2'],'3 Wampas','3 Wampas'],
+ ['Cartel',['c3'],CT1,'Comme la vague 1'],
+ ['Jabba',['c6'],CT1,'Dash Rendar (C), 2 Cartel Spies, 2 Cartel Bruisers, Cartel Saboteur'],
+ ['Aphra',['c4'],'Hoth Rebel Commander (C), 3 Hoth Rebel Soldiers, Hoth Rebel Scout','Sana Starros (C), Chewbacca, Rolo, Hoth Rebel Soldier, C-3PO, Captain Han'],
+ ['Flotte',['c1'],'Mon Calamari Cruiser, X-wing, Red 2, Red 3']]},
+scarif:{xy:[985,148],pal:['#bff3f0','#2f9fb8','#0b3346'],rw:R6,pos:{c1:[28,55],c2:[29,40],c3:[63,27],c4:[51,49],c6:[36,27],c7:[53,40]},m:[
+ ['Générique',['c3','c4'],SCA],
+ ['Baze',['c6'],SCA],
+ ['Cassian',['c2'],SCA],
+ ['Flotte',['c1'],'Chimaera, TIE Fighter, TIE Advanced X1, TIE Bomber']]}
+};
+// Liens entre planètes sur la carte (ordre de déblocage) ; d = lien pointillé vers une planète bonus.
+const LINKS=[['mustafar','geonosis'],['geonosis','dathomir'],['dathomir','haven'],['haven','malachor'],['malachor','etoile'],
+['corellia','felucia'],['felucia','tatooine'],['tatooine','kessel'],['kessel','vandor'],['vandor','hoth'],['tatooine','mandalore',1],
+['coruscant','bracca'],['bracca','kashyyyk'],['kashyyyk','lothal'],['lothal','kafrene'],['kafrene','scarif'],['bracca','zeffo',1]];
+
+// Compositions en cases, une chaîne par équipe (même ordre que dans P). Première case = chef.
+// "*Nom" = case remplaçable (au choix, ex. ce perso) · "!Nom" = omicron requis · "" = case libre · "-" = case vide (solo)
+const GE='*Empire|*Empire|*Empire|*Empire',GS='*Sith|*Sith|*Sith|*Sith',GJ='*Jedi|*Jedi|*Jedi',HG='Hondo GL|Brutus|Vane|Silvo|',AH='Ahsoka GL|Sabine Padawan|Huyang|Fulcrum|',LE='Leia GL|Drogan|R2-D2||',RV='Reva|GI|7e Sœur|5e Frère|8e Frère',GM='Grandes Mères|Morgan|Soldat de la Nuit|DT Peridea|*Sœur de la Nuit',SAT='Satele|JKR|Bastila|Jolee|Juhani',JAB='Jabba|Boba Fett|Krrsantan|Garde du skiff|Boushh',CLS='CLS|Han|Chewbacca|C-3PO|Threepio & Chewie',DTG='DT Gideon|*Dark Trooper|*Dark Trooper|*Dark Trooper|Gideon';
+const SQ={
+mustafar:[['SEE|Wat|Malak|*Sith|*Sith',RV,GM],[RV,GM,'DT Gideon|Scout Trooper|!Enoch|Gideon|Death Trooper'],['SLKR|Hux|KRU|Sith Trooper|','Hondo GL|Silvo|Ithano|Vane|Brutus','Reva|GI|7e Sœur|2e Sœur|8e Frère'],['Lord Vader|-|-|-|-'],
+ ["Exécuteur|Faux|Punishing One|Hound's Tooth|Xanadu Blood|Slave I",'Exécutrice|Mark VI|Faux|TIE Advanced|Defender|Interceptor|Sith Fighter','Léviathan|Sith Bomber|Mark VI|Sith Fighter|TIE Advanced|Scimitar']],
+corellia:[["Leia GL|R2-D2|Drogan|Qi'ra|Han jeune","Rey GL|CAT|Ben Solo|Qi'ra|Han jeune","Hondo GL|Brutus|Vane|Qi'ra|Han jeune"],
+ ['BKM|Paz|Mando Beskar|IG-12 & Grogu|Bo-Katan Kryze',CLS,'Tarkin|Appo|CX-2|Clone déguisé|Scorch'],[JAB],
+ ['Aphra|BT-1|0-0-0|HK-47|IG-90','Aphra|Rey GL|Rey EJ|Ben Solo|BB-8','Aphra|BT-1|0-0-0|Dark Vador|IG-88'],
+ ["Exécuteur|Hound's Tooth|Punishing One|Xanadu Blood|Slave I|IG-2000|Faucon de Lando",'Léviathan|Fury|Bombardier|Sith Fighter|Mark VI|TIE Dagger|Scimitar','Négociateur|Marauder|Y-wing|JKA|Fives|Ahsoka|Plo Koon']],
+coruscant:[['Ahsoka GL|*Spectre|*Spectre|*Spectre|*Spectre','Leia GL|Drogan|R2-D2|Ben|Baze','Reine Amidala|Padawan Obi-Wan|Maître Qui-Gon|Echo|Tech'],
+ ['JMK|Mace|GAS|Ahsoka Snips|Kit Fisto','JML|Mace|JKCK|Kyle Katarn|Kit Fisto','Mace|!Depa|Garde du Temple|Kelleran|Kit Fisto'],
+ [SAT,'JMMW|Garde du Temple|Aayla|Depa|Jocasta','JML|JKL|Yoda Ermite|JKA|GMY'],
+ ['Profondeur|Faucon de Han|Outrider|Y-wing','Négociateur|JKA|Marauder|Outrider|Y-wing|Ahsoka|Fives','Accueil Un|Faucon de Han|Outrider|Y-wing|Biggs|Wedge']],
+geonosis:[['Lord Vader|Dark Vador|*Piett|*Tarkin|*Thrawn','SLKR|Hux|KRU|Sith Trooper|Rey VO',RV],[GM,'SLKR|Rey VO|*Premier Ordre|*Premier Ordre|*Premier Ordre',RV],
+ ['SEE|Dark Vador|Bane|Malak|',GM,'Lord Vader|Shoretrooper|Piett|Thrawn|'],['Alpha de la couvée|*Géonosien|*Géonosien|*Géonosien|*Géonosien'],
+ ['Léviathan|Sith Fighter|Fury|Bombardier B-28|Mark VI|TIE Dagger|Scimitar|Navette impériale','Exécutrice|Mark VI|Vador|Faux|Defender|Interceptor|Sith Fighter|TIE']],
+felucia:[['Hondo GL|Hondo|Brutus|Vane|Silvo','Baylan|Hondo|Shin|!Marrok|L3-37','Maz Kanata|Ithano|Quiggold|Kix|Hondo'],
+ ['JMMW|'+GJ+'|Lando jeune','JMK|*Padmé|*Snips|*GK|Lando jeune','Reva|!Marrok|GI|7e Sœur|Lando jeune'],[JAB],
+ [CLS,'BKM|Paz|Mando Beskar|IG-12 & Grogu|Rey','GAS|Fives|Rex|Echo|Capitaine Rex'],
+ ["Exécuteur|Hound's Tooth|Punishing One|Xanadu Blood|Slave I|IG-2000",'Léviathan|Sith Bomber|Fury|TIE Dagger|Sith Fighter|Mark VI','Profondeur|Outrider|Ghost|Y-wing|Rogue One|Phantom']],
+bracca:[['Leia GL|Drogan|R2-D2|*Han|*Chewbacca','Ahsoka GL|Sabine Padawan|Huyang|Fulcrum|Hera',SAT],
+ ['Leia GL|Drogan|R2-D2|*Baze|*Capitaine Rex','Ahsoka GL|Sabine Padawan|Huyang|Fulcrum|*Hera','JMMW|Jocasta|Kelleran|Garde du Temple|!Depa'],
+ ['Cere|JKCK'],
+ ['JMMW|Jocasta|Shaak Ti|Garde du Temple|!Depa',SAT,'JMMW|Depa|Garde du Temple|Jocasta|Aayla'],
+ ['Profondeur|Faucon de Han|Outrider|Y-wing|Rogue One','Profondeur|Outrider|Y-wing|Ghost|Rogue One|Phantom','Profondeur|Faucon de Han|Outrider|Y-wing|Phantom|Ghost|Biggs|Wedge']],
+dathomir:[['SLKR|Rey VO|KRU|Kylo Ren|Sith Trooper',HG,DTG],['Lord Vader|'+GE,'Palpatine|'+GE,'Tarkin|*Clone obscur|*Clone obscur|*Clone obscur|*Clone obscur'],
+ ['Aphra|BT-1|Grievous|HK-47|IG-90','Aphra|Dark Vador|Malak|Bane|Malgus','!Aphra|*Droïde|*Droïde|*Droïde|*Droïde'],
+ ['Grandes Mères|Morgan|DT Peridea|Soldat de la Nuit|Merrin','Mère Talzin|Old Daka|Merrin|*Sœur de la Nuit|*Sœur de la Nuit']],
+tatooine:[['BKM|Mando Beskar|IG-12 & Grogu','BKM|Mando Beskar|*Mandalorien'],
+ ['GI|!Marrok|*Inquisiteur|*Inquisiteur|*Inquisiteur','Reva|GI|*Inquisiteur|*Inquisiteur|*Inquisiteur','GI|Barriss Inquisitrice|*Inquisiteur|*Inquisiteur|*Inquisiteur'],
+ ['Cere|*UFU|*UFU|*UFU|*UFU','Reine Amidala|POW|MQG|JKA|Police de Coruscant',"L'Étranger|Starkiller|Malicos|Rey pilleuse|Plo Koon"],
+ ['Rey GL|Fennec|*Résistance|*Résistance|*Résistance','Bossk|Fennec|*Chasseur de primes|*Chasseur de primes|*Chasseur de primes','SEE|Fennec|*Sith|*Sith|*Sith'],[JAB],
+ ["Exécuteur|Punishing One|Hound's Tooth|Slave I|Razor Crest",'Exécuteur|*Chasseur de primes|*Chasseur de primes|*Chasseur de primes']],
+kashyyyk:[['Saw|Capitaine Rex|Luthen|Drogan|!Kyle','Saw|!Kyle|*Rebelle|*Rebelle|*Rebelle','Saw|Cara Dune|Jyn|*Rebelle|*Rebelle'],
+ ['Ahsoka GL|Sabine Padawan|Huyang|Fulcrum|Hera',LE,'JMMW|Jocasta|Garde du Temple|!Depa|'],[LE,AH,'JMMW|!Depa|'+GJ],
+ ['Tarfful|Yoda & Chewie|*Wookiee|*Wookiee|*Wookiee','Tarfful|Zaalbar|*Wookiee|*Wookiee|*Wookiee','Tarfful|*Wookiee|*Wookiee|*Wookiee|*Wookiee'],
+ ['Profondeur|Outrider|Y-wing|Ghost|Rogue One|Phantom','Profondeur|Outrider|Y-wing|Ghost|Phantom']],
+zeffo:[['!JKCK|*Rebelle|*Rebelle|*Rebelle|*Rebelle','JKCK|JML|GMY|JKL|Shaak Ti','!JKCK|JML|Ezra||'],
+ ['Cody|*Clone|*Clone|*Clone|*Clone','Rex|*Clone|*Clone|*Clone|*Clone','Hunter|*Bad Batch|*Bad Batch|*Bad Batch|*Bad Batch'],
+ ['Rey GL|CAT|Ben Solo|Cere|Rey (Jedi)','Ahsoka GL|CAT|*UFU|*UFU|*UFU','Ahsoka GL|*UFU|*UFU|*UFU|*UFU'],
+ [AH,'!Boss Nass|*Gungan|*Gungan|*Gungan|*Gungan',LE],['Négociateur|*République|*République|*République']],
+haven:[['Reva|!Marrok|GI|7e Sœur|5e Frère'],['Lord Vader|!Appo|*Clone obscur|*Clone obscur|*Clone obscur','SEE|Malak|Dooku|Dark Revan|Bane',HG],[HG,DTG,'Hondo GL|!Quiggold|*Pirate|*Pirate|*Pirate']],
+kessel:[["Leia GL|Qi'ra|L3-37||","Baylan|Qi'ra|L3-37||","Ahsoka GL|Qi'ra|L3-37||"],['JMK|Padmé|Ahsoka Snips|GK|*CAT',"L'Étranger|Maul hors-la-loi|||",'Leia GL|R2-D2|Drogan|Raddus|'],
+ ['Jabba|Krrsantan|*Cartel Hutt|*Cartel Hutt|*Cartel Hutt'],
+ ["Exécuteur|Hound's Tooth|Xanadu Blood|Slave I|Punishing One|IG-2000",'Profondeur|Ghost|Rogue One','Léviathan|Ghost']],
+lothal:[['Leia GL|Han|Cassian|Raddus|R2-D2','JMK|Padmé|Ahsoka Snips|GK|','Rey GL|*Clone du 501e|*Clone du 501e|*Clone du 501e|*Clone du 501e'],
+ ['JMMW|!Depa|'+GJ,'JML|*POW ou MQG|'+GJ,SAT],['Hera|Kanan|Ezra|Sabine|*Chopper ou Rex'],
+ ['Négociateur|*République|*République|*République','Profondeur|Outrider|Y-wing|Rogue One||','Accueil Un|Faucon de Han|*Rebelle|*Rebelle|*Rebelle']],
+mandalore:[['JMMW|!Depa|'+GJ,"L'Étranger|Maul hors-la-loi|Starkiller|GK|Cal Kestis",'Reva|*Inquisiteur|*Inquisiteur|*Inquisiteur|*Inquisiteur'],
+ ['!DT Gideon|*Dark Trooper|*Dark Trooper|*Dark Trooper|*Dark Trooper','DT Gideon|SEE|*Sith|*Sith|*Sith','!DT Gideon|Lord Vader|*Empire|*Empire|*Empire'],
+ ['!BKM|Mando GL|*Mandalorien|*Mandalorien|*Mandalorien','BKM|*Mandalorien|*Mandalorien|*Mandalorien|*Mandalorien'],
+ ['Léviathan|Gauntlet','Exécutrice|Gauntlet','Chimère|Gauntlet']],
+malachor:[['!Lord Vader|'+GE,'SEE|'+GS,'SLKR|*Premier Ordre|*Premier Ordre|*Premier Ordre|*Premier Ordre'],[HG,'!Lord Vader|'+GE,'Hondo GL|!Vane|*Pirate|*Pirate|*Pirate'],
+ ['!Lord Vader|'+GE,HG,'SEE|'+GS],['!5e Frère|8e Frère|7e Sœur|*Inquisiteur|*Inquisiteur']],
+vandor:[[AH,'!Lord Vader|'+GE,HG],['JMK|Padmé|Ahsoka Snips|GK|CAT',LE,HG],
+ ['Jabba|*Cartel Hutt|*Cartel Hutt|*Cartel Hutt|*Cartel Hutt','!Jabba|*Remnant|*Remnant|*Remnant|*Remnant','Jabba|*Chasseur de primes|*Chasseur de primes|*Chasseur de primes|*Chasseur de primes'],
+ ["Dash Rendar|!Jaxxon|Qi'ra|Han jeune|Chewbacca Vandor",'Ahsoka GL|Han jeune|Chewbacca Vandor||'],
+ ['Exécuteur|*Chasseur de primes|*Chasseur de primes|*Chasseur de primes|Razor Crest','Profondeur|Outrider|Y-wing|Rogue One||','Profondeur|Outrider|Y-wing|Ghost|Rogue One|Phantom']],
+kafrene:[[AH,LE,'JMMW|!Depa|'+GJ],['JMK|Padmé|Ahsoka Snips|GK|',LE,'!Carson Teva|Ward|R5-D4|Grogu & Anzellans|Zeb'],
+ ['JMMW|!Depa|'+GJ,'!Boss Nass|*Gungan|*Gungan|*Gungan|*Gungan','!Omega|*Mercenaire|*Mercenaire|*Mercenaire|*Mercenaire'],
+ ['!JKCK|JML|Cassian|K-2SO|','!JKCK|Rey|Cassian|K-2SO|','Raddus|Cassian|K-2SO||'],
+ ['Profondeur|Outrider|Y-wing|Rogue One||','Accueil Un|B-wing|*Rebelle|*Rebelle|*Rebelle','Profondeur|Outrider|Y-wing|||']],
+etoile:[[HG,'!Tarkin|*Clone obscur|*Clone obscur|*Clone obscur|*Clone obscur','Veers|Piett|Dark Trooper|*Empire|*Empire'],[],
+ ['Iden|SLKR|Zombie|Soldat de la Nuit|DT Peridea'],['Dark Vador|-|-|-|-'],['Exécutrice (Faucheur)|TIE Fighter impérial','Exécutrice|TIE Fighter impérial']],
+hoth:[['!Boss Nass|*Gungan|*Gungan|*Gungan|*Gungan','BKM|*Mandalorien|*Mandalorien|*Mandalorien|*Mandalorien','Reine Amidala|MQG|POW|*Non GL|*Non GL'],
+ [HG,"L'Étranger|Maul hors-la-loi|||",'Maz Kanata|*Pirate|*Pirate|*Pirate|*Pirate'],
+ ['Jabba|*Cartel Hutt|*Cartel Hutt|*Cartel Hutt|*Cartel Hutt','Jabba|!Garde gamorréen|*Cartel Hutt|*Cartel Hutt|*Cartel Hutt'],[],
+ ['Léviathan|Sith Fighter|Fury|Bombardier B-28|Mark VI|TIE Dagger']],
+scarif:[['JMMW|*Jedi|'+GJ,'JMMW|!Depa|'+GJ,'Omega Fugitive|*Bad Batch|*Bad Batch|*Bad Batch|*Bad Batch'],['Leia GL|Drogan|Éclaireur de Scarif|Baze|Chirrut'],
+ ['!JKCK|Okk|Cassian|K-2SO|Pao','Leia GL|R2-D2|Cassian|K-2SO|Pao'],
+ ['Profondeur|Y-wing|Faucon de Han|Outrider|Rogue One|U-wing de Cassian|Ghost|Phantom','Profondeur|U-wing de Bistan|*Rebelle|*Rebelle|*Rebelle']]
+};
+
+
+const PH={1:5,2:6,3:7,4:8,5:9,6:9};
+const LN={ds:'Côté obscur',mx:'Mixte',ls:'Côté lumineux'};
+const SC={A:['2/2','a','Passe 2/2 à chaque fois'],B:['≈ 90 %','b','Très fiable'],C:['≈ 75 %','c','Passe en général'],D:['50/50','d','Souvent 1/2'],E:['Non fiable','e','Instable ou pas en auto'],Z:['À tester','z','Pas encore noté']};
+const FL={o:'omicron',t:'cibler au début',p:'pause vague 2',m:'manuel'};
+const TY={c:'Combat',s:'Spéciale',f:'Flotte'};
+const LC={ds:'#ff5a63',mx:'#e8b44a',ls:'#5fb0ff'};
+const RC={A:'#46d07a',B:'#6cb6ff',C:'#f0c24b',D:'#ff9a4d',E:'#ff6b6b',Z:'#8b93a5'};
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const norm=s=>String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
+const hash=s=>[...s].reduce((h,c)=>(h*31+c.charCodeAt(0))>>>0,7);
+const rng=seed=>{let s=seed>>>0||1;return()=>(s=(s*1664525+1013904223)>>>0)/4294967296;};
+const RM=matchMedia('(prefers-reduced-motion: reduce)');
+const byId={};
+P.forEach(p=>{byId[p.id]=p;p.x=X[p.id];p.ms.forEach((m,i)=>{m.x=p.x.m[i];(m.tm||[]).forEach((t,j)=>{t[6]=((SQ[p.id]||[])[i]||[])[j]||'';});});});
+const best=m=>(m.tm&&m.tm[0]?m.tm[0][1]:'Z');
+let view='map',cur=null,sel=-1,query='',pushed=false,busy=false;
+
+/* ================= carte galactique + caméra ================= */
+const GC=[621,630],RINGS=[95,185,285,390,490,575,655],SECT={ds:[115,180],mx:[65,115],ls:[0,65]};
+const portrait=()=>innerHeight>innerWidth*1.1;let ROT=portrait();
+const T=([x,y])=>ROT?[+(GC[0]+(GC[1]-y)).toFixed(1),+(GC[1]+(x-GC[0])).toFixed(1)]:[x,y];
+const XY=p=>T(p.x.xy);
+const LR={malachor:'t',coruscant:-22,kashyyyk:-26};
+const pol=(r,a)=>{const t=a*Math.PI/180;return[+(GC[0]+r*Math.cos(t)).toFixed(1),+(GC[1]-r*Math.sin(t)).toFixed(1)];};
+function wedge(r0,r1,a0,a1){const[a,b]=pol(r1,a0),[c,d]=pol(r1,a1),[e,f]=pol(r0,a1),[g,h]=pol(r0,a0);return`M${a} ${b}A${r1} ${r1} 0 0 0 ${c} ${d}L${e} ${f}A${r0} ${r0} 0 0 1 ${g} ${h}Z`;}
+function stars(n,x0,y0,w,h,seed){const r=rng(seed);let s='';for(let i=0;i<n;i++){s+=`<circle cx="${(x0+r()*w).toFixed(1)}" cy="${(y0+r()*h).toFixed(1)}" r="${(.4+r()*1.4).toFixed(2)}" fill="#fff" opacity="${(.2+r()*.7).toFixed(2)}"/>`;}return s;}
+function orbDefs(p,pre){const c=p.x.pal;return`<radialGradient id="${pre}${p.id}" cx=".36" cy=".3" r=".78"><stop offset="0" stop-color="${c[0]}"/><stop offset=".48" stop-color="${c[1]}"/><stop offset="1" stop-color="${c[2]}"/></radialGradient>`;}
+let gsvg,cam={cx:625,cy:340,w:1000},mapCam=null;
+function drawGalaxy(){
+ let d='<defs><radialGradient id="hub"><stop offset="0" stop-color="#e8f1ff"/><stop offset=".25" stop-color="#7fa8ff" stop-opacity=".7"/><stop offset="1" stop-color="#1b2a66" stop-opacity="0"/></radialGradient><radialGradient id="shd" cx=".34" cy=".28" r=".85"><stop offset=".5" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".65"/></radialGradient>';
+ P.forEach(p=>d+=orbDefs(p,'go-'));d+='</defs>';
+ let s=stars(520,-600,-600,2500,2500,11);
+ s+=`<g${ROT?` transform="rotate(90 ${GC[0]} ${GC[1]})"`:''}>`;
+ Object.entries(SECT).forEach(([k,[a0,a1]])=>{s+=`<path d="${wedge(RINGS[0],RINGS[6],a0,a1)}" fill="${LC[k]}" fill-opacity=".11"/>`;});
+ RINGS.forEach(r=>s+=`<circle cx="${GC[0]}" cy="${GC[1]}" r="${r}" fill="none" stroke="#fff" stroke-opacity=".14" stroke-width="2"/>`);
+ [65,115].forEach(a=>{const[x0,y0]=pol(RINGS[0],a),[x1,y1]=pol(RINGS[6],a);s+=`<line x1="${x0}" y1="${y0}" x2="${x1}" y2="${y1}" stroke="#fff" stroke-opacity=".14" stroke-width="2"/>`;});
+ s+=`<circle cx="${GC[0]}" cy="${GC[1]}" r="110" fill="url(#hub)"/></g>`;
+ [140,235,337,440,532,615].forEach((r,i)=>{const[x,y]=T(pol(r,ROT?112:117));s+=`<text x="${x}" y="${y}" class="phl">P${i+1}</text>`;});
+ LINKS.forEach(([a,b,dash])=>{const A=XY(byId[a]),B=XY(byId[b]);s+=`<line x1="${A[0]}" y1="${A[1]}" x2="${B[0]}" y2="${B[1]}" stroke="${LC[byId[b].ln]}" stroke-opacity=".8" stroke-width="6" stroke-linecap="round"${dash?' stroke-dasharray="4 12"':''}/>`;});
+ P.forEach(p=>{const[x,y]=XY(p),r=p.bonus?25:30,n=p.nm.replace('Ring de ','');
+  s+=`<g class="pn" data-id="${p.id}" transform="translate(${x} ${y})" role="button" tabindex="0" aria-label="${esc(p.nm)}, phase ${p.ph}"><circle r="52" fill="transparent"/><circle class="ring" r="${r+9}" fill="none" stroke="${LC[p.ln]}" stroke-width="4"/>${p.bonus?`<circle r="${r+9}" fill="none" stroke="${LC[p.ln]}" stroke-width="2.5" stroke-dasharray="5 6" opacity=".9"/>`:''}<circle r="${r}" fill="url(#go-${p.id})"/><circle r="${r}" fill="url(#shd)"/><text class="nm" x="${ROT&&typeof LR[p.id]==='number'?LR[p.id]:0}" y="${ROT&&LR[p.id]==='t'?-(r+14):r+29}">${esc(n)}</text><text class="sub" y="${r+49}">P${p.ph} · R${p.rl||PH[p.ph]}+${p.bonus?' · bonus':''}</text><g class="badge" transform="translate(${r-2} ${-r+2})"><circle r="15" fill="#fff"/><text class="bct" y="6"></text></g></g>`;});
+ $('gal').innerHTML=`<svg class="${ROT?'rot':''}" role="group" aria-label="Carte galactique : clique une planète">${d}${s}</svg>`;
+ gsvg=$('gal').firstChild;
+}
+function dims(){const r=$('gal').getBoundingClientRect();return[r.width||innerWidth,r.height||innerHeight];}
+function applyCam(){const[W,H]=dims();const h=cam.w*H/W;gsvg.setAttribute('viewBox',`${(cam.cx-cam.w/2).toFixed(2)} ${(cam.cy-h/2).toFixed(2)} ${cam.w.toFixed(2)} ${h.toFixed(2)}`);}
+function fitCam(){const[W,H]=dims();const top=($('gbar').offsetHeight||70)+6,bot=14,side=8;
+ const pts=P.map(XY),mx=ROT?92:100;const B=[Math.min(...pts.map(v=>v[0]))-mx,Math.min(...pts.map(v=>v[1]))-48,Math.max(...pts.map(v=>v[0]))+mx,Math.max(...pts.map(v=>v[1]))+(ROT?62:82)];
+ const bw=B[2]-B[0],bh=B[3]-B[1],aw=W-2*side,ah=Math.max(200,H-top-bot);const sc=Math.min(aw/bw,ah/bh),w=W/sc;
+ return{cx:(B[0]+B[2])/2,cy:(B[1]+B[3])/2-((top-bot)/2)/sc,w};}
+const ease=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
+function animCam(to,dur,hop=0,onp){return new Promise(res=>{if(RM.matches||dur<=0){Object.assign(cam,to);applyCam();onp&&onp(1);res();return;}
+ const from={...cam},t0=performance.now();
+ const step=now=>{const t=Math.min(1,(now-t0)/dur),e=ease(t);cam.cx=from.cx+(to.cx-from.cx)*e;cam.cy=from.cy+(to.cy-from.cy)*e;cam.w=from.w+(to.w-from.w)*e+hop*Math.sin(Math.PI*e);applyCam();onp&&onp(t);if(t<1)requestAnimationFrame(step);else res();};
+ requestAnimationFrame(step);});}
+const planetCam=p=>{const[x,y]=XY(p);return{cx:x,cy:y,w:70};};
+/* infobulle planète */
+function showTip(g){if(!matchMedia('(hover:hover)').matches||view!=='map')return;const p=byId[g.dataset.id],r=g.getBoundingClientRect(),t=$('tip');
+ t.innerHTML=`<h3>${esc(p.nm)}</h3><div class="t">Phase ${p.ph} · ${p.bonus?'bonus · ':''}${LN[p.ln]} · Relique ${p.rl||PH[p.ph]}+</div>`+p.ms.map(m=>`<div class="m"><span class="dot" style="color:${RC[best(m)]}"></span>${esc(m.x[0])} <span style="color:var(--mute)">· ${TY[m.t]}</span></div>`).join('');
+ const x=Math.min(innerWidth-230,r.right+8),y=Math.max(70,Math.min(innerHeight-t.offsetHeight-10,r.top-10));t.style.left=x+'px';t.style.top=y+'px';t.classList.add('on');}
+function hideTip(){$('tip').classList.remove('on');}
+
+/* ================= vue planète ================= */
+const SW=1000,SH=625;
+function ic(p,code){const v=p.x.pos[code];if(!v)return null;return[(v[1]+2.5-4)/70*SW,(v[0]+5.3-10)/78*SH];}
+const GLY={
+ c:'<circle r="12" fill="none" stroke="#fff" stroke-width="3"/><path d="M0-21V-7M0 7V21M-21 0H-7M7 0H21" stroke="#fff" stroke-width="3" stroke-linecap="round"/><circle r="3" fill="#fff"/>',
+ s:'<path d="M0-21L5-5L21 0L5 5L0 21L-5 5L-21 0L-5-5Z" fill="#ffd36b"/>',
+ f:'<path d="M0-20L7 3L19 11V16L5 12L0 19L-5 12L-19 16V11L-7 3Z" fill="#fff"/>'};
+function drawStage(p){
+ const ground=[],all=[];
+ p.ms.forEach((m,i)=>m.x[1].forEach(c=>{const v=ic(p,c);if(v){all.push([v,i]);if(m.t!=='f')ground.push(v);}}));
+ const dep=ic(p,'c7');if(dep)ground.push(dep);
+ const cx=ground.reduce((a,v)=>a+v[0],0)/ground.length,cy=ground.reduce((a,v)=>a+v[1],0)/ground.length;
+ const R=Math.min(360,Math.max(240,Math.max(...ground.map(v=>Math.hypot(v[0]-cx,v[1]-cy)))+95));
+ let x0=cx-R,x1=cx+R,y0=cy-R,y1=cy+R;all.forEach(([[x,y]])=>{x0=Math.min(x0,x-80);x1=Math.max(x1,x+80);y0=Math.min(y0,y-60);y1=Math.max(y1,y+100);});
+ x0-=30;x1+=30;y0-=20;y1+=20;
+ const r=rng(hash(p.id)),c=p.x.pal;
+ let bands='';for(let k=0;k<9;k++){const y=cy-R+r()*2*R,w=R*(.5+r()*.9),hh=R*(.03+r()*.09);bands+=`<ellipse cx="${(cx+(r()-.5)*R*1.4).toFixed(0)}" cy="${y.toFixed(0)}" rx="${w.toFixed(0)}" ry="${hh.toFixed(0)}" fill="${c[k%3===0?0:k%3===1?2:1]}" opacity="${(.14+r()*.2).toFixed(2)}" transform="rotate(${(-18+r()*36).toFixed(0)} ${cx.toFixed(0)} ${y.toFixed(0)})"/>`;}
+ let s=`<defs>${orbDefs(p,'gs-')}<radialGradient id="sh2" cx=".32" cy=".26" r=".9"><stop offset=".45" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".8"/></radialGradient><radialGradient id="neb" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="${LC[p.ln]}" stop-opacity=".2"/><stop offset="1" stop-color="${LC[p.ln]}" stop-opacity="0"/></radialGradient><clipPath id="cl"><circle cx="${cx.toFixed(0)}" cy="${cy.toFixed(0)}" r="${R.toFixed(0)}"/></clipPath><filter id="bl" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="10"/></filter></defs>`;
+ s+=`<circle cx="${(cx+R*.9).toFixed(0)}" cy="${(cy-R*.5).toFixed(0)}" r="${(R*1.6).toFixed(0)}" fill="url(#neb)"/>${stars(150,x0-400,y0-300,x1-x0+800,y1-y0+600,hash(p.id)+3)}`;
+ s+=`<circle cx="${cx.toFixed(0)}" cy="${cy.toFixed(0)}" r="${(R+8).toFixed(0)}" fill="none" stroke="${c[0]}" stroke-opacity=".35" stroke-width="16" filter="url(#bl)"/>`;
+ s+=`<circle cx="${cx.toFixed(0)}" cy="${cy.toFixed(0)}" r="${R.toFixed(0)}" fill="url(#gs-${p.id})"/><g clip-path="url(#cl)"><g class="globe">${bands}${bands.replace(/cx="(-?\d+)"/g,(m,v)=>`cx="${+v+R*2.4|0}"`)}${RM.matches?'':`<animateTransform attributeName="transform" type="translate" from="0 0" to="${-(R*2.4|0)} 0" dur="90s" repeatCount="indefinite"/>`}</g></g><circle cx="${cx.toFixed(0)}" cy="${cy.toFixed(0)}" r="${R.toFixed(0)}" fill="url(#sh2)"/>`;
+ if(dep)s+=`<g transform="translate(${dep[0].toFixed(0)} ${dep[1].toFixed(0)})" opacity=".55"><path d="M0-30L26-15V15L0 30L-26 15V-15Z" fill="rgba(255,255,255,.06)" stroke="#fff" stroke-opacity=".5" stroke-width="2.5"/><path d="M0-14L12-7V7L0 14L-12 7V-7Z" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="2"/><title>Zone de déploiement</title></g>`;
+ all.forEach(([[x,y],i])=>{const m=p.ms[i],b=best(m),col=RC[b]||RC.Z,t0=m.tm&&m.tm[0];
+  s+=`<g class="mi" data-i="${i}" transform="translate(${x.toFixed(0)} ${y.toFixed(0)})" role="button" tabindex="0" aria-label="${esc(m.nm)} : ${TY[m.t]}, ${(SC[b]||SC.Z)[0]}"><circle r="50" fill="transparent"/><circle class="sel" r="46" fill="none" stroke="#fff" stroke-width="3"/><circle class="face" r="34" fill="rgba(6,10,20,.88)" stroke="${col}" stroke-width="5"/>${GLY[m.t]}<text class="lb" y="66">${esc(m.x[0])}</text><text class="bt" y="88">${t0?esc(t0[0].replace(/ \(.*\)/,''))+' · '+SC[b][0]:'à tester'}</text></g>`;});
+ return `<svg viewBox="${x0.toFixed(0)} ${y0.toFixed(0)} ${(x1-x0).toFixed(0)} ${(y1-y0).toFixed(0)}" preserveAspectRatio="xMidYMid meet" role="group" aria-label="Missions de ${esc(p.nm)}">${s}</svg>`;
+}
+function neighbours(p){
+ const out=[];
+ LINKS.forEach(([a,b,d])=>{if(b===p.id)out.push([a,d?'retour':'prev']);if(a===p.id)out.push([b,d?'bonus':'next']);});
+ const order={prev:0,next:1,bonus:2,retour:2};out.sort((x,y)=>order[x[1]]-order[y[1]]);
+ const same=P.filter(q=>q.ph===p.ph&&q.id!==p.id&&!q.bonus&&!p.bonus);
+ return{lane:out,same};
+}
+function renderPlanet(id){
+ const p=byId[id];cur=id;sel=-1;
+ $('pl').style.setProperty('--c',`var(--${p.ln})`);
+ $('ptitle').innerHTML=`<h2>${esc(p.nm)}</h2><span>Phase ${p.ph} · ${p.bonus?'bonus · ':''}${LN[p.ln]} · Relique ${p.rl||PH[p.ph]}+</span>`;
+ $('modbox').innerHTML=p.md?`<b>Modificateur.</b> ${esc(p.md)}`:'Pas de modificateur particulier sur cette planète.';
+ $('modbox').classList.remove('on');$('modbtn').setAttribute('aria-expanded','false');$('modbtn').hidden=!p.md;
+ $('stage').innerHTML=drawStage(p);
+ const nb=neighbours(p),lab={prev:'‹ ',next:'',bonus:'⇢ ',retour:'‹ '},tail={prev:'',next:' ›',bonus:'',retour:''};
+ let n=nb.lane.map(([q,k])=>{const o=byId[q];return`<button type="button" data-go="${q}" style="--k:${LC[o.ln]}"><span class="dot" style="color:${LC[o.ln]}"></span>${lab[k]}${esc(o.nm.replace('Ring de ',''))}${tail[k]} <small>P${o.ph}${o.bonus?' bonus':''}</small></button>`;}).join('');
+ if(nb.same.length)n+=`<span class="lab">Même phase</span>`+nb.same.map(o=>`<button type="button" data-go="${o.id}" style="--k:${LC[o.ln]}"><span class="dot" style="color:${LC[o.ln]}"></span>${esc(o.nm.replace('Ring de ',''))}</button>`).join('');
+ $('nav').innerHTML=n;
+ $('pl').classList.remove('mopen');
+}
+function unit(v,k){
+ if(v==='-')return'<span class="u x" title="Case vide : se joue seul"></span>';
+ if(v==='')return'<span class="u f" title="Case libre"><span>au choix</span></span>';
+ let cls='u',om=false,t=v;
+ if(t[0]==='!'){om=true;t=t.slice(1);}
+ if(t[0]==='*'){cls+=' g';t=t.slice(1);}
+ if(k===0)cls+=' L';
+ const lw=Math.max(...t.split(/[\s-]+/).map(w=>w.length));if(lw>=11)cls+=' xs';else if(lw>=9)cls+=' sm';
+ const tip=(k===0?'Chef : ':'')+(cls.includes(' g')?'Au choix, par ex. ':'')+t+(om?' (omicron requis)':'');
+ return`<span class="${cls}" title="${esc(tip)}"><span>${esc(t)}</span>${om?'<b class="om">omi</b>':''}</span>`;
+}
+function teamHit(t){return query&&norm(t.join(' ')).includes(query);}
+function team(t,fleet){
+ const [n,c,v,w,no,f,sq]=t,s=SC[c]||SC.Z;
+ const row=sq?`<div class="sq${fleet?' s':''}">${sq.split('|').map(unit).join('')}</div>`:(w?`<div class="note">avec ${esc(w)}</div>`:'');
+ return `<li class="${teamHit(t)?'mark':''}"><span class="sc ${s[1]}" title="${esc(s[2])}">${s[0]}</span><div><div class="tn">${esc(n)}${v!==''&&v!=null?`<span class="v">score ${esc(v)}</span>`:''}</div>${row}${no?`<div class="note">${esc(no)}</div>`:''}${f?[...f].map(k=>`<span class="fl">${FL[k]}</span>`).join(''):''}</div></li>`;
+}
+function reward(p,m){const x=m.x;if(x[4])return x[4];if(m.t==='f')return p.x.rw[2]+' points';return x[3]?`vague 1 : ${p.x.rw[0]} · vague 2 : ${p.x.rw[1]} points`:p.x.rw[0]+' points';}
+function openMission(i){
+ const p=byId[cur],m=p.ms[i],x=m.x;sel=i;
+ $('mtitle').innerHTML=`${esc(m.x[0])}<span class="ty ${m.t}">${TY[m.t]}</span>`;
+ let h=`<div class="meta"><div style="color:var(--ink);font-weight:600">${esc(m.nm)}</div><div><strong>Prérequis :</strong> ${esc(m.rq)}</div>`;
+ if(x&&x[2])h+=x[3]?`<div><strong>Vague 1 :</strong> ${esc(x[2])}</div><div><strong>Vague 2 :</strong> ${esc(x[3])}</div>`:`<div><strong>${m.t==='f'?'Flotte ennemie':'Ennemis'} :</strong> ${esc(x[2])}</div>`;
+ else if(m.en)h+=`<div><strong>Ennemis :</strong> ${esc(m.en)}</div>`;
+ h+=`<div><strong>Récompense :</strong> ${esc(reward(p,m))}</div>`;
+ if(m.nt)h+=`<div><strong>À savoir :</strong> ${esc(m.nt)}</div>`;
+ h+='</div>';
+ if(m.tm&&m.tm.length)h+=`<p class="sqk">1re case = chef · pointillés = au choix · <b class="omk">omi</b> = omicron requis</p><ol class="tm">${m.tm.map(t=>team(t,m.t==='f')).join('')}</ol>`;
+ else h+=`<div class="empty">Aucune équipe notée par la communauté pour l'instant : à tester.</div>`;
+ if(m.al)h+=`<div class="more"><b>Autres options :</b> ${esc(m.al)}</div>`;
+ $('pbody').innerHTML=h;$('pbody').scrollTop=0;
+ $('pl').classList.add('mopen');
+ document.querySelectorAll('.mi').forEach(g=>g.classList.toggle('on',+g.dataset.i===i));
+ history.replaceState(history.state,'','#'+cur+'/'+i);
+}
+function closeMission(){sel=-1;$('pl').classList.remove('mopen');document.querySelectorAll('.mi.on').forEach(g=>g.classList.remove('on'));history.replaceState(history.state,'','#'+cur);}
+function stepMission(d){const n=byId[cur].ms.length;openMission(((sel<0?0:sel)+d+n)%n);}
+
+/* ================= transitions ================= */
+const wait=ms=>new Promise(r=>setTimeout(r,RM.matches?0:ms));
+function showPlanetLayer(on){$('pl').classList.toggle('open',on);document.body.classList.toggle('inplanet',on);$('gbar').style.visibility=on?'hidden':'';}
+async function goPlanet(id,i,{push=true}={}){
+ if(busy||!byId[id])return;busy=true;hideTip();
+ if(view==='map'){mapCam={...cam};renderPlanet(id);
+  document.querySelectorAll('.pn').forEach(g=>g.classList.toggle('on',g.dataset.id===id));
+  await animCam(planetCam(byId[id]),850,0,t=>{if(t>.55&&!$('pl').classList.contains('open'))showPlanetLayer(true);});
+  showPlanetLayer(true);
+  if(push){history.pushState({id},'','#'+id);pushed=true;}else history.replaceState({id},'','#'+id);
+ }else if(id!==cur){
+  const A=byId[cur],B=byId[id];showPlanetLayer(false);await wait(260);
+  Object.assign(cam,planetCam(A));applyCam();
+  document.querySelectorAll('.pn').forEach(g=>g.classList.toggle('on',g.dataset.id===id));
+  const dist=Math.hypot(XY(A)[0]-XY(B)[0],XY(A)[1]-XY(B)[1]);
+  renderPlanet(id);
+  await animCam(planetCam(B),900+dist*.6,Math.min(700,140+dist*1.3),t=>{if(t>.82&&!$('pl').classList.contains('open'))showPlanetLayer(true);});
+  showPlanetLayer(true);history.replaceState({id},'','#'+id);
+ }
+ view='planet';busy=false;
+ if(i!=null&&byId[id].ms[i])openMission(i);
+}
+async function goMap(){
+ if(busy||view==='map')return;busy=true;
+ $('pl').classList.remove('mopen');showPlanetLayer(false);
+ Object.assign(cam,planetCam(byId[cur]));applyCam();
+ await animCam(fitCam(),850);
+ history.replaceState(null,'',location.pathname+location.search);
+ view='map';busy=false;
+}
+function back(){if(pushed&&history.state&&history.state.id){pushed=false;history.back();}else goMap();}
+
+/* ================= recherche ================= */
+function search(){
+ query=norm($('q').value.trim());
+ const out=[],per={},on=query.length>=2;
+ if(on)P.forEach(p=>p.ms.forEach((m,i)=>(m.tm||[]).forEach(t=>{if(teamHit(t)){out.push([p,m,i,t]);per[p.id]=(per[p.id]||0)+1;}})));
+ gsvg.classList.toggle('searching',on);
+ document.querySelectorAll('.pn').forEach(g=>{const n=per[g.dataset.id]||0;g.classList.toggle('hit',on&&n>0);g.querySelector('.bct').textContent=n;});
+ $('hits').classList.toggle('on',on);
+ $('hits').innerHTML=!on?'':out.length?out.map(([p,m,i,t])=>`<button data-id="${p.id}" data-i="${i}"><span class="where">P${p.ph} ${esc(p.nm)}</span><span>${esc(m.x[0])} : <b>${esc(t[0])}</b> (${(SC[t[1]]||SC.Z)[0]})</span></button>`).join(''):'<div class="none">Aucune mission ne cite ce nom.</div>';
+}
+
+/* ================= démarrage et événements ================= */
+drawGalaxy();Object.assign(cam,fitCam());applyCam();
+$('gal').addEventListener('pointerover',e=>{const g=e.target.closest('.pn');if(g)showTip(g);});
+$('gal').addEventListener('pointerout',e=>{const g=e.target.closest('.pn');if(g&&!g.contains(e.relatedTarget))hideTip();});
+
+document.addEventListener('click',e=>{
+ const pn=e.target.closest('.pn');if(pn){goPlanet(pn.dataset.id);return;}
+ const hb=e.target.closest('.hits button');if(hb){$('hits').classList.remove('on');goPlanet(hb.dataset.id,+hb.dataset.i);return;}
+ const mi=e.target.closest('.mi');if(mi){openMission(+mi.dataset.i);return;}
+ const go=e.target.closest('[data-go]');if(go){goPlanet(go.dataset.go);return;}
+ if(e.target.closest('#back')){back();return;}
+ if(e.target.closest('#mclose')){closeMission();return;}
+ if(e.target.closest('#mprev')){stepMission(-1);return;}
+ if(e.target.closest('#mnext')){stepMission(1);return;}
+ if(e.target.closest('#modbtn')){const on=$('modbox').classList.toggle('on');$('modbtn').setAttribute('aria-expanded',on);return;}
+ if(!e.target.closest('.find'))$('hits').classList.remove('on');
+});
+document.addEventListener('keydown',e=>{
+ if((e.key==='Enter'||e.key===' ')&&e.target.matches('.pn, .mi')){e.preventDefault();e.target.dispatchEvent(new MouseEvent('click',{bubbles:true}));return;}
+ if(e.target.matches('input'))return;
+ if(e.key==='Escape'){if(view==='planet'){if(sel>=0)closeMission();else back();}return;}
+ if(view==='planet'&&sel>=0&&(e.key==='ArrowRight'||e.key==='ArrowLeft')){stepMission(e.key==='ArrowRight'?1:-1);}
+});
+$('q').addEventListener('input',search);
+$('q').addEventListener('focus',()=>{if(query.length>=2)$('hits').classList.add('on');});
+addEventListener('popstate',()=>{const[id,i]=location.hash.slice(1).split('/');if(byId[id]){if(view==='map')goPlanet(id,i!=null?+i:null,{push:false});else if(id!==cur)goPlanet(id,i!=null?+i:null);}else if(view==='planet'){pushed=false;goMap();}});
+let rot0=ROT;addEventListener('resize',()=>{ROT=portrait();if(ROT!==rot0){rot0=ROT;drawGalaxy();if(query)search();document.querySelectorAll('.pn').forEach(g=>g.classList.toggle('on',g.dataset.id===cur));}if(view==='map'){Object.assign(cam,fitCam());applyCam();}else{mapCam=null;Object.assign(cam,planetCam(byId[cur]));applyCam();}});
+{const[id,i]=location.hash.slice(1).split('/');if(byId[id]){mapCam={...cam};renderPlanet(id);Object.assign(cam,planetCam(byId[id]));applyCam();showPlanetLayer(true);view='planet';history.replaceState({id},'',location.hash);document.querySelectorAll('.pn').forEach(g=>g.classList.toggle('on',g.dataset.id===id));if(i!=null&&byId[id].ms[+i])openMission(+i);}}
+
+}
+</script>
+</body>
+</html>
