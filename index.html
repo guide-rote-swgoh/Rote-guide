@@ -254,8 +254,30 @@ details.allt[open]>summary::before{transform:rotate(90deg)}
 .mkok{font-size:13px;color:var(--a);margin:8px 0 0}.mkok.err{color:var(--e)}
 .mkmine h5{margin:12px 0 4px;font-size:13px;color:#b892ff}.mkmine ul{list-style:none;margin:0;padding:0}
 .mkmine li{border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin-top:6px;font-size:13px}
-.mkq{font-weight:600}.mkst{color:var(--mute);margin-top:2px}.mkst b{font-weight:600}.mkst b.v{color:var(--a)}.mkst b.w{color:#b892ff}.mkst b.u{color:var(--c)}
+.mkq{font-weight:600}.mkst{color:var(--mute);margin-top:2px}.mkst b{font-weight:600}.mkst b.v{color:var(--a)}.mkst b.w{color:#b892ff}.mkst b.u{color:var(--c)}.mkst b.e{color:var(--e)}
 .mkdel{background:none;border:0;color:var(--mute);text-decoration:underline;cursor:pointer;font-size:12px;padding:0 0 0 6px}
+
+#adm{position:fixed;inset:0;z-index:200;background:#070b16;color:var(--ink);overflow:auto;padding:18px max(14px,calc(50vw - 430px)) 60px}
+body.admon{overflow:hidden}
+.adh{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}.adh h2{font:700 22px/1.2 Barlow,sans-serif;margin:0}
+.adx{color:var(--b);font-size:14px}
+.adl{max-width:420px;border:1px solid var(--line);border-radius:12px;padding:14px;background:var(--card)}.adl p{color:var(--mute);font-size:13.5px;margin:0 0 10px}
+.adl label{display:block;font-size:13px;font-weight:600;margin-top:8px}.adl input{display:block;width:100%;box-sizing:border-box;margin-top:4px;min-height:42px;background:#0b1120;color:var(--ink);border:1px solid var(--line);border-radius:9px;padding:0 10px;font-size:15px}
+.adb{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+#adm button{min-height:38px;padding:0 14px;border-radius:9px;border:0;background:#b892ff;color:#160b2b;font-weight:700;cursor:pointer;font-size:13.5px}
+#adm button.sec,#adm button.re{background:none;border:1px solid var(--line);color:var(--ink)}#adm button.no{background:var(--e);color:#2a0606}#adm button:disabled{opacity:.5}
+.admsg{color:var(--c);font-size:13.5px;min-height:1em}
+.adbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-size:13px;color:var(--mute)}.adbar span{flex:1 1 260px}
+.adtabs{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 4px}#adm .adtabs button{background:none;border:1px solid var(--line);color:var(--mute)}#adm .adtabs button.on{background:#b892ff;color:#160b2b;border-color:#b892ff}
+.ac{border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-top:10px;background:var(--card)}.ac.ok{border-color:rgba(70,208,122,.5)}.ac.no{border-color:rgba(255,107,107,.45)}
+.ac header{display:flex;justify-content:space-between;gap:8px;align-items:flex-start;font-size:14.5px}.ac header span span{color:var(--mute);font-weight:400}
+.ast{font-size:12px;font-weight:700;padding:3px 8px;border-radius:10px;white-space:nowrap;background:rgba(240,194,75,.15);color:var(--c)}.ast.ok{background:rgba(70,208,122,.15);color:var(--a)}.ast.no{background:rgba(255,107,107,.15);color:var(--e)}
+.ameta,.atop,.arv{font-size:12.5px;color:var(--mute);margin-top:4px}.ateam{font-size:15px;font-weight:600;margin-top:8px}.ateam small{color:var(--a);font-weight:700}
+.ainfo{font-size:13.5px;margin-top:4px}.ainfo q{color:var(--mute);font-style:italic}
+.achk{list-style:none;margin:8px 0 0;padding:0;font-size:13px}.achk li{margin-top:2px}.achk .y{color:var(--a)}.achk .n{color:var(--e)}.achk .i{color:var(--b)}
+.aact{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}.aact label{font-size:12.5px;color:var(--mute)}.aact select{min-height:36px;background:#0b1120;color:var(--ink);border:1px solid var(--line);border-radius:8px;margin-left:4px}
+.aact input{flex:1 1 200px;min-height:38px;background:#0b1120;color:var(--ink);border:1px solid var(--line);border-radius:9px;padding:0 10px;font-size:13.5px}
+.ae{color:var(--mute)}
 </style>
 </head>
 <body>
@@ -1009,9 +1031,20 @@ const GX=[
  ['dathomir',2,'DOCTORAPHRA|BT1|GRIEVOUS|VADER|IG90','Rzaor',-1,'',0,"Version avec Dark Vador à la place de HK-47, conseillée par Rzaor. Pas encore testée sur cette mission : dis-nous si elle passe.",'2026-12-10','B'],
 ];
 
-/* Boîte aux lettres des propositions de teams : adresse « formResponse » d'un formulaire Google caché et numéros de ses champs
-   (url vide = les propositions restent sur l'appareil du joueur et partiront dès qu'elle sera remplie). */
-const FORM={url:'',f:{}};
+/* Base de données des propositions de teams (Firebase, projet gratuit « rote-guide »).
+   Ces clés sont publiques par nature : la sécurité est assurée par les règles Firestore
+   (tout le monde peut proposer et lire, seul l'admin peut valider ou refuser). */
+const FB={key:'AIzaSyDU7r9LlLzbNsTLhC0QVqybnDSqVnQHEvg',pid:'rote-guide'};
+let MINE=[],MINEC='';
+const FSB=()=>`https://firestore.googleapis.com/v1/projects/${FB.pid}/databases/(default)/documents`;
+const fsv=v=>v===null||v===undefined?{nullValue:null}:typeof v==='number'?{integerValue:String(Math.round(v))}:typeof v==='boolean'?{booleanValue:v}:{stringValue:String(v)};
+const fsd=f=>{const o={};Object.entries(f||{}).forEach(([k,v])=>{o[k]='stringValue' in v?v.stringValue:'integerValue' in v?+v.integerValue:'doubleValue' in v?v.doubleValue:'booleanValue' in v?v.booleanValue:'timestampValue' in v?v.timestampValue:null;});return o;};
+async function fsQuery(field,val,lim,tok){
+ const sq={from:[{collectionId:'props'}],limit:lim||500};if(field)sq.where={fieldFilter:{field:{fieldPath:field},op:'EQUAL',value:fsv(val)}};
+ const h={'Content-Type':'application/json'};if(tok)h.Authorization='Bearer '+tok;
+ const x=await fetch(FSB()+':runQuery?key='+FB.key,{method:'POST',headers:h,body:JSON.stringify({structuredQuery:sq})});if(!x.ok)throw new Error('lecture '+x.status);
+ return(await x.json()).filter(r=>r.document).map(r=>({id:r.document.name.split('/').pop(),ct:r.document.createTime,ut:r.document.updateTime,...fsd(r.document.fields)}));
+}
 /* propositions gardées sur l'appareil du joueur (déclarées ici : la page peut ouvrir une mission dès son chargement) */
 const PK='rote-props';
 const props=()=>{try{return JSON.parse(localStorage.getItem(PK)||'[]');}catch(e){return[];}};
@@ -1209,14 +1242,17 @@ P.forEach(p=>p.ms.forEach((m,i)=>{const fl=m.t==='f',src=(typeof HX!=='undefined
 /* Retours de la guilde (GX) : rattachés à l'équipe qui contient tous les persos cités (même chef), sinon nouvelle équipe « guilde » */
 const AUFR={2:'en auto',1:'avec une action à la main',0:'en manuel'},SPFR={2:'très rapide',1:'rapide',0:'',[-1]:'lente'};
 P.forEach(p=>p.ms.forEach(m=>{m.gx=[];}));
-(typeof GX!=='undefined'?GX:[]).forEach(([pid,i,q,by,au,re,sp,nt,d,code])=>{const p=byId[pid],m=p&&p.ms[i];if(!m)return;const fl=m.t==='f',A=eqIds(q,fl);if(!A.length)return;
- let t=null,ex=99;allT(m).concat(m.gx).forEach(u=>{if(!u[6])return;const B=eqIds(u[6],fl);if(B[0]!==A[0]||!A.every(x=>B.includes(x)))return;const e=B.length-A.length;if(e<ex){ex=e;t=u;}});
- if(!t){t=[lbl(A[0],fl),code||'G','','',nt,'',q,'g',0,1];m.gx.push(t);}
+/* aussi appelé après le chargement : les propositions validées dans le back-office arrivent de la base Firebase */
+const GXDONE=new Set();
+function mergeGX(list){let n=0;(list||[]).forEach(([pid,i,q,by,au,re,sp,nt,d,code,id])=>{if(id){if(GXDONE.has(id))return;GXDONE.add(id);}
+ const p=byId[pid],m=p&&p.ms[i];if(!m)return;const fl=m.t==='f',A=eqIds(q,fl);if(!A.length)return;
+ let t=null,ex=99;allT(m).forEach(u=>{if(!u[6])return;const B=eqIds(u[6],fl);if(B[0]!==A[0]||!A.every(x=>B.includes(x)))return;const e=B.length-A.length;if(e<ex){ex=e;t=u;}});
+ if(!t){t=[lbl(A[0],fl),code||'G','','',nt,'',q,'g',0,1];m.gx.push(t);m.all.push(t);}
  const g=t.g||(t.g={n:0,f:0,p:0,x:0,a:0,s:0,ns:0,r:[]});
  if(re){const [a,b]=re.split('/').map(Number);g.n++;if(a===b)g.f++;else if(a>0)g.p++;else g.x++;}
  if(au===2)g.a++;if(sp||sp===0){g.s+=sp;g.ns++;}
- g.r.push({by,au,re,sp,nt,d});});
-P.forEach(p=>p.ms.forEach(m=>{if(m.gx.length)m.all=[...m.all,...m.gx];}));
+ g.r.push({by,au,re,sp,nt,d,id});n++;});return n;}
+mergeGX(typeof GX!=='undefined'?GX:[]);
 /* Ennemis des vagues traduits en français */
 const WFRX=WFR.map(([e,f])=>[new RegExp('(^|[^A-Za-zÀ-ÿ])'+e.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'(?![A-Za-zÀ-ÿ])','g'),f]);
 const trw=s=>s?WFRX.reduce((a,[r,f])=>a.replace(r,(m,p)=>p+f),s):s;
@@ -1474,15 +1510,22 @@ let rot0=ROT;addEventListener('resize',()=>{ROT=portrait();if(ROT!==rot0){rot0=R
 {const[id,i]=location.hash.slice(1).split('/');if(byId[id]){mapCam={...cam};renderPlanet(id);Object.assign(cam,planetCam(byId[id]));applyCam();showPlanetLayer(true);view='planet';history.replaceState({id},'',location.hash);document.querySelectorAll('.pn').forEach(g=>g.classList.toggle('on',g.dataset.id===id));if(i!=null&&byId[id].ms[+i])openMission(+i);}}
 
 /* ================= « Proposer ma team » : le joueur compose son équipe, dit si elle passe en auto et en combien ;
-   la proposition part dans la boîte aux lettres du guide (FORM), est relue, puis ajoutée au site (GX) si elle tient la route.
+   la proposition part dans la base Firebase du guide, est relue dans le back-office (#admin), puis ajoutée au site si elle tient la route.
    En attendant, elle reste sur l'appareil du joueur, marquée « en attente ». ================= */
 function propHTML(p,m,i){
  return `<section class="mk" data-mi="${p.id}/${i}"><button type="button" class="mkbtn"><b>＋</b> Proposer ma team pour cette mission<small>en auto ? 2/2 ? ta compo est relue puis ajoutée au site pour toute la guilde</small></button><div class="mkmine">${mineHTML(p,m,i)}</div></section>`;
 }
+/* Statut des propositions du joueur (lu dans la base) et équipes validées pour toute la guilde */
+async function fetchMine(){if(!ME||!FB.pid)return;const c=ME.code;try{const L=await fsQuery('c',c,200);if(!ME||ME.code!==c)return;MINE=L;MINEC=c;refreshMine();}catch(e){}}
+function refreshMine(){document.querySelectorAll('.mk').forEach(sec=>{const [pid,i]=sec.dataset.mi.split('/'),p=byId[pid];if(p)sec.querySelector('.mkmine').innerHTML=mineHTML(p,p.ms[+i],+i);});}
+async function loadLive(){if(!FB.pid)return;try{const L=await fsQuery('st','ok',1000);
+ const n=mergeGX(L.map(r=>{const [pid,i]=(r.k||'').split('/');return[pid,+i,r.qa||r.q,r.by||'',r.au??-1,r.re||'',r.sp,r.nt||'',(r.d||'').slice(0,10),r.cd||'G',r.id];}));
+ if(n){FC=new Map();PC={};FCK='';COMP=null;refreshAll();}}catch(e){}}
 function mineHTML(p,m,i){
- const fl=m.t==='f',k=p.id+'/'+i,L=props().filter(r=>r.k===k&&(!ME||!r.c||r.c===ME.code));if(!L.length)return'';
- const ok=r=>(typeof GX!=='undefined'?GX:[]).some(g=>g[0]===p.id&&g[1]===i&&g[3]===r.by&&g[2].split('|')[0]===r.q.split('|')[0]);
- return `<h5>Tes propositions</h5><ul>${L.map(r=>`<li><div class="mkq">${r.q.split('|').map(id=>esc(nm(id,fl))).join(' · ')}</div><div class="mkst">${[r.re?r.re:'pas encore testée',AUL[r.au],SPL[r.sp]].filter(Boolean).join(', ')}${r.nt?' · '+esc(r.nt):''}<br><b class="${ok(r)?'v':r.sent?'w':'u'}">${ok(r)?'✓ validée : ajoutée au site':r.sent?'Envoyée · en attente de validation':'Enregistrée · partira automatiquement à ta prochaine visite'}</b> <button type="button" class="mkdel" data-id="${r.id}">retirer</button></div></li>`).join('')}</ul>`;
+ const fl=m.t==='f',k=p.id+'/'+i,srv=MINEC&&ME&&MINEC===ME.code?MINE.filter(r=>r.k===k):[],ids=new Set(srv.map(r=>r.id)),loc=props().filter(r=>r.k===k&&(!ME||!r.c||r.c===ME.code)&&!(r.doc&&ids.has(r.doc)));
+ const L=[...srv.map(r=>({...r,srv:1})),...loc].sort((a,b)=>(b.ct||b.d||'').localeCompare(a.ct||a.d||''));if(!L.length)return'';
+ const stat=r=>r.st==='ok'?'<b class="v">✓ Validée : ajoutée au site pour toute la guilde</b>':r.st==='no'?`<b class="e">✗ Pas retenue${r.rv?' : '+esc(r.rv):''}</b>`:r.srv||r.sent?'<b class="w">Envoyée · en attente de validation (relue toutes les 4 h)</b>':'<b class="u">Pas encore envoyée · nouvel essai à ta prochaine visite</b>';
+ return `<h5>Tes propositions</h5><ul>${L.map(r=>`<li><div class="mkq">${r.q.split('|').map(id=>esc(nm(id,fl))).join(' · ')}</div><div class="mkst">${[r.re?r.re:'pas encore testée',AUL[r.au],SPL[r.sp]].filter(Boolean).join(', ')}${r.nt?' · '+esc(r.nt):''}<br>${stat(r)}${r.srv?'':` <button type="button" class="mkdel" data-id="${r.id}">retirer</button>`}</div></li>`).join('')}</ul>`;
 }
 function mkForm(p,m,i,pre){
  const fl=m.t==='f',R=p.rl||PH[p.ph],n=fl?8:5,w=waves(m),uid=p.id+i;
@@ -1511,14 +1554,14 @@ function openMk(sec,pre){
  const e=f.querySelector(pre?'input[name=au]':'input[name=u0]');if(e)setTimeout(()=>e.focus({preventScroll:true}),250);
 }
 function closeMk(sec){const f=sec.querySelector('.mkf');if(f)f.remove();sec.querySelector('.mkbtn').hidden=false;}
-/* Boîte aux lettres : formulaire Google caché (FORM). Tant qu'elle n'est pas branchée, les propositions attendent sur l'appareil. */
+/* Envoi des propositions vers la base. Si le réseau coupe, elles restent sur l'appareil et repartent à la visite suivante. */
 async function sendProps(){
- if(!FORM.url)return;const L=props();let ch=false;
- for(const r of L){if(r.sent)continue;const [pid,i]=r.k.split('/'),p=byId[pid],m=p&&p.ms[+i];if(!m)continue;const fl=m.t==='f';
-  const vals={mission:`P${p.ph} ${p.nm} · ${m.x[0]} (${TY[m.t]})`,team:r.q.split('|').map(id=>nm(id,fl)).join(', '),auto:AUL[r.au]||'',res:r.re||'pas encore testée',speed:SPL[r.sp]||'',tip:r.nt||'',player:r.by||'',codes:[r.k,r.q,r.au,r.re,r.sp,r.rl||'',r.ex||'',r.d].join(' ; ')};
-  const body=new URLSearchParams();Object.entries(FORM.f).forEach(([k,e])=>body.append(e,vals[k]||''));
-  try{await fetch(FORM.url,{method:'POST',mode:'no-cors',body});r.sent=true;ch=true;}catch(x){break;}}
- if(ch)saveProps(L);
+ if(!FB.pid)return 0;const L=props();let ch=0;
+ for(const r of L){if(r.sent)continue;
+  const d={k:r.k,q:r.q,au:r.au,re:r.re||'',sp:r.sp,nt:r.nt||'',by:r.by||'',c:r.c||'',rl:r.rl||'',ex:(r.ex||'').slice(0,80),d:r.d,st:'new',lid:r.id};
+  try{const x=await fetch(FSB()+'/props?key='+FB.key,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({fields:Object.fromEntries(Object.entries(d).map(([k,v])=>[k,fsv(v)]))})});
+   if(!x.ok)break;const j=await x.json();r.doc=j.name.split('/').pop();r.sent=true;ch++;}catch(e){break;}}
+ if(ch){saveProps(L);fetchMine();}return ch;
 }
 document.addEventListener('click',e=>{
  const b=e.target.closest('.mkbtn,.mkfill,.mkx,.mkdel');if(!b)return;
@@ -1539,8 +1582,8 @@ document.addEventListener('submit',async e=>{
  const warn=[];if(ME&&MEON&&!fl)ids.forEach(id=>{const x=ME.u[id];if(!x)warn.push(uname(id)+' (pas dans ton roster)');else if(x.r<R)warn.push(uname(id)+' R'+x.r);});
  let ex=null;allT(m).forEach(t=>{if(ex||!t[6])return;const B=eqIds(t[6],fl);if(B[0]===ids[0]&&ids.filter(x=>B.includes(x)).length>=Math.min(4,ids.length,B.length))ex=t;});
  const r={id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),k:pid+'/'+i,q:ids.join('|'),au:+fd.get('au'),re:fd.get('re'),sp:fd.get('sp')===null?null:+fd.get('sp'),nt:(fd.get('nt')||'').trim().slice(0,200),by:ME?ME.name:'',c:ME?ME.code:'',rl:ME&&!fl?ids.map(id=>ME.u[id]?ME.u[id].r:0).join(','):'',ex:ex?ex[0]:'',d:new Date().toISOString().slice(0,10),sent:false};
- const L=props();L.push(r);saveProps(L);await sendProps();
- const sec=f.closest('.mk');closeMk(sec);sec.querySelector('.mkmine').innerHTML=mineHTML(p,m,+i)+`<p class="mkok" role="status">${ex?`Merci ! Cette team ressemble à « ${esc(ex[0])} », déjà sur le site : ton résultat comptera pour sa note.`:'Merci ! Ta team sera relue puis ajoutée au site si elle tient la route.'}${warn.length?` Attention, pour cette planète (R${R} minimum) : ${esc(warn.join(', '))}.`:''}${FORM.url?'':' Elle est gardée sur ton appareil et partira automatiquement dès que la boîte aux lettres du site sera branchée.'}</p>`;
+ const L=props();L.push(r);saveProps(L);const sent=await sendProps();
+ const sec=f.closest('.mk');closeMk(sec);sec.querySelector('.mkmine').innerHTML=mineHTML(p,m,+i)+`<p class="mkok" role="status">${ex?`Merci ! Cette team ressemble à « ${esc(ex[0])} », déjà sur le site : ton résultat comptera pour sa note.`:'Merci ! Ta team sera relue puis ajoutée au site si elle tient la route.'}${warn.length?` Attention, pour cette planète (R${R} minimum) : ${esc(warn.join(', '))}.`:''}${sent?' Je relis les propositions toutes les 4 heures.':' Envoi impossible pour l’instant (réseau ?) : elle est gardée sur ton appareil et repartira à ta prochaine visite.'}</p>`;
 });
 /* ================= mon roster : interface ================= */
 const fmtCode=c=>c.slice(0,3)+'-'+c.slice(3,6)+'-'+c.slice(6);
@@ -1575,7 +1618,7 @@ function refreshAll(){
  if($('plan').classList.contains('open')){if(ME&&MEON)renderPlan(planPh);else closePlan();}
  renderMeBtn();
 }
-function setMe(code){if(!PL[code])return;ME=decode(PL[code]);MEON=true;save();$('mepop').classList.remove('on');['msugg','msugg2'].forEach(i=>{const x=$(i);if(x)x.classList.remove('on');});$('mein').value='';refreshAll();}
+function setMe(code){if(!PL[code])return;ME=decode(PL[code]);MEON=true;save();$('mepop').classList.remove('on');['msugg','msugg2'].forEach(i=>{const x=$(i);if(x)x.classList.remove('on');});$('mein').value='';refreshAll();fetchMine();}
 function openPlan(){if(!ME||!MEON){renderPop();$('mepop').classList.add('on');return;}$('mepop').classList.remove('on');hideTip();renderPlan(planPh);$('plan').classList.add('open');$('plan').scrollTop=0;}
 function closePlan(){$('plan').classList.remove('open');}
 function renderPlan(ph){
@@ -1625,7 +1668,105 @@ document.addEventListener('keydown',e=>{
  if((e.target.id==='mein'||e.target.id==='mein2')&&e.key==='Enter'){const box=$(e.target.id==='mein'?'msugg':'msugg2');const f=box.querySelector('[data-me-code]');if(f){e.preventDefault();setMe(f.dataset.meCode);}}
 });
 renderMeBtn();
-setTimeout(sendProps,1500);
+setTimeout(()=>{sendProps();loadLive();fetchMine();},600);
+
+/* ================= back-office (adresse du site + #admin) : relecture des propositions de teams =================
+   Lecture : publique (règles Firestore). Valider / refuser : réservé au compte admin (document admins/{uid}).
+   Connexion par e-mail et mot de passe (API REST Firebase Auth, sans bibliothèque) ; la session reste dans ce navigateur. */
+const ADMK='rote-adm';
+let ADM=null,ADML=[],ADMF='new',ADMMSG='';
+try{ADM=JSON.parse(localStorage.getItem(ADMK)||'null');}catch(e){ADM=null;}
+const admSave=()=>{try{ADM?localStorage.setItem(ADMK,JSON.stringify(ADM)):localStorage.removeItem(ADMK);}catch(e){}};
+const IDT='https://identitytoolkit.googleapis.com/v1/accounts:';
+async function admAuth(kind,em,pw){
+ const x=await fetch(IDT+kind+'?key='+FB.key,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email:em,password:pw,returnSecureToken:true})});
+ const j=await x.json();if(!x.ok){const c=(j.error&&j.error.message)||String(x.status);throw new Error({EMAIL_EXISTS:'ce compte existe déjà : utilise « Se connecter »',INVALID_LOGIN_CREDENTIALS:'e-mail ou mot de passe incorrect',INVALID_PASSWORD:'mot de passe incorrect',EMAIL_NOT_FOUND:'compte inconnu',OPERATION_NOT_ALLOWED:'création de compte fermée',ADMIN_ONLY_OPERATION:'création de compte fermée'}[c.split(' ')[0]]||c);}
+ ADM={rt:j.refreshToken,uid:j.localId,em:j.email,it:j.idToken,exp:Date.now()+(+j.expiresIn-60)*1000};admSave();
+}
+async function admToken(){
+ if(!ADM)return null;if(ADM.it&&ADM.exp>Date.now())return ADM.it;
+ const x=await fetch('https://securetoken.googleapis.com/v1/token?key='+FB.key,{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:'grant_type=refresh_token&refresh_token='+encodeURIComponent(ADM.rt)});
+ const j=await x.json().catch(()=>({}));if(!x.ok){ADM=null;admSave();return null;}
+ ADM.it=j.id_token;ADM.rt=j.refresh_token;ADM.exp=Date.now()+(+j.expires_in-60)*1000;admSave();return ADM.it;
+}
+async function admPatch(id,f){
+ const t=await admToken();if(!t)throw new Error('session expirée : reconnecte-toi');
+ const mask=Object.keys(f).map(k=>'updateMask.fieldPaths='+k).join('&');
+ const x=await fetch(`${FSB()}/props/${id}?${mask}`,{method:'PATCH',headers:{'Content-Type':'application/json',Authorization:'Bearer '+t},body:JSON.stringify({fields:Object.fromEntries(Object.entries(f).map(([k,v])=>[k,fsv(v)]))})});
+ if(!x.ok){const j=await x.json().catch(()=>({}));const c=(j.error&&j.error.status)||x.status;throw new Error(c==='PERMISSION_DENIED'?'ce compte n’est pas encore reconnu comme admin':String(c));}
+}
+const fmtD=s=>s?new Date(s).toLocaleString('fr-FR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}):'';
+/* Vérification automatique d'une proposition : persos reconnus, côté, relique chez le joueur, perso obligatoire, équipe déjà connue */
+function admCheck(r){
+ const [pid,i]=(r.k||'').split('/'),p=byId[pid],m=p&&p.ms[+i];if(!m)return{ok:false,p:null,m:null,out:[[false,'Mission inconnue : '+r.k]],ids:[]};
+ const fl=m.t==='f',R=p.rl||PH[p.ph],ids=(r.q||'').split('|').filter(Boolean),out=[],N=id=>fl?sname(id):uname(id);
+ const unk=ids.filter(id=>(fl?SIX[id]:UIX[id])==null);out.push([!unk.length,unk.length?'Perso inconnu : '+unk.join(', '):`${ids.length} ${fl?'vaisseaux':'persos'} reconnus`]);
+ if(!fl){const bad=ids.filter(id=>UIX[id]!=null&&!alOK(id,p.ln));out.push([!bad.length,bad.length?`Mauvais côté pour une planète ${LN[p.ln].toLowerCase()} : `+bad.map(N).join(', '):`Bon côté (${LN[p.ln].toLowerCase()})`]);}
+ const pl=r.c&&PL[r.c]?decode(PL[r.c]):null;let est=null;
+ if(pl&&!fl){const low=ids.filter(id=>!pl.u[id]||pl.u[id].r<R);out.push([!low.length,low.length?`Sous R${R} ou absent chez ${r.by} : `+low.map(id=>N(id)+(pl.u[id]?' R'+pl.u[id].r:' (absent)')).join(', '):`Tous R${R} ou plus chez ${r.by}`]);}
+ if(pl){const t=[N(ids[0]),'G','','',r.nt||'','',r.q,'g'],f=fit(pl,p,m,r.q,NOUSE,null);if(f.ok){est=teamP(p,m,t,f).P;}}
+ const T=allT(m).filter(t=>t[7]!=='g'||!(t.g&&t.g.r.some(x=>x.id===r.id))).map(t=>eqIds(t[6],fl)).filter(a=>a.length>=2);
+ if(T.length>=3){const req=T[0].filter(id=>T.every(a=>a.includes(id)));if(req.length){const miss=req.filter(id=>!ids.includes(id));out.push([!miss.length,miss.length?'Perso sans doute obligatoire absent : '+miss.map(N).join(', '):'Perso obligatoire présent ('+req.map(N).join(', ')+')']);}}
+ let ex=null;allT(m).forEach(t=>{if(ex||!t[6]||(t.g&&t.g.r.some(x=>x.id===r.id)&&t[7]==='g'))return;const B=eqIds(t[6],fl);if(B[0]===ids[0]&&ids.filter(x=>B.includes(x)).length>=Math.min(4,ids.length,B.length))ex=t;});
+ out.push([null,ex?`Ressemble à « ${ex[0]} », déjà sur le site (note ${(SC[ex[1]]||SC.Z)[0]}) : la valider ajoute ce retour à cette équipe`:'Nouvelle équipe pour cette mission']);
+ const top=allT(m).filter(t=>t[6]&&t[7]!=='h').slice(0,3).map(t=>`${t[0]} (${(SC[t[1]]||SC.Z)[0]})`);
+ return{ok:out.every(o=>o[0]!==false),p,m,fl,R,out,ex,ids,pl,est,top};
+}
+const STL={new:'À relire',ok:'Validée',no:'Refusée'};
+function admCard(r){
+ const c=admCheck(r),{p,m,fl,pl}=c,N=id=>esc(fl?sname(id):uname(id))+(pl&&!fl&&pl.u[id]?` <small>R${pl.u[id].r}</small>`:'');
+ const mis=p?`P${p.ph} ${esc(p.nm)} · ${esc(m.x[0])} <span>(${TY[m.t]}, R${c.R} min)</span>`:esc(r.k);
+ const info=[r.re?r.re:'pas encore testée',AUL[r.au],SPL[r.sp]].filter(Boolean).join(' · ');
+ return `<article class="ac ${r.st}" data-id="${esc(r.id)}"><header><b>${mis}</b><span class="ast ${r.st}">${STL[r.st]||r.st}</span></header>
+ <div class="ameta">Par <b>${esc(r.by||'anonyme')}</b>${r.c?' ('+esc(r.c)+')':''} · envoyée le ${fmtD(r.ct)}${r.vt?' · décidée le '+esc(r.vt):''}</div>
+ <div class="ateam">${(r.q||'').split('|').map(N).join(' · ')}</div>
+ <div class="ainfo">${esc(info)}${r.nt?` · <q>${esc(r.nt)}</q>`:''}${c.est!=null?` · réussite estimée pour lui : <b>${Math.round(c.est*100)} %</b>`:''}</div>
+ <ul class="achk">${c.out.map(([o,t])=>`<li class="${o===true?'y':o===false?'n':'i'}">${o===true?'✓':o===false?'✗':'•'} ${esc(t)}</li>`).join('')}</ul>
+ ${c.top.length?`<div class="atop">Déjà sur le site pour cette mission : ${esc(c.top.join(' · '))}</div>`:''}
+ ${r.rv?`<div class="arv">Raison : ${esc(r.rv)}</div>`:''}
+ <div class="aact">${r.st==='new'?`<label>Note de départ <select name="cd"><option value="G">Guilde</option><option value="A">2/2</option><option value="B">≈ 90 %</option><option value="C">≈ 75 %</option></select></label><button type="button" data-a="ok">Valider</button><input name="rv" placeholder="Raison (obligatoire pour refuser)" maxlength="200"><button type="button" data-a="no" class="no">Refuser</button>`:`<button type="button" data-a="new" class="re">Remettre à relire</button>`}</div></article>`;
+}
+function admRender(){
+ const el=$('adm');if(!el)return;
+ const head=`<div class="adh"><h2>Back-office · propositions de teams</h2><a href="./" class="adx">Retour au site</a></div>`;
+ if(!ADM){el.innerHTML=head+`<form class="adl" id="admlog"><p>Réservé à l'admin du guide. Le mot de passe reste entre toi et Firebase.</p>
+  <label>E-mail<input name="em" type="email" autocomplete="username" required></label><label>Mot de passe<input name="pw" type="password" autocomplete="current-password" minlength="8" required></label>
+  <div class="adb"><button type="submit" data-k="signInWithPassword">Se connecter</button><button type="submit" data-k="signUp" class="sec">Créer mon accès admin (une seule fois)</button></div><p class="admsg">${esc(ADMMSG)}</p></form>`;return;}
+ const cnt=s=>ADML.filter(r=>s==='all'||r.st===s).length;
+ const L=ADML.filter(r=>ADMF==='all'||r.st===ADMF);
+ el.innerHTML=head+`<div class="adbar"><span>Connecté : ${esc(ADM.em)} <small>(identifiant ${esc(ADM.uid)})</small></span><button type="button" id="admout" class="sec">Se déconnecter</button><button type="button" id="admre">Rafraîchir</button></div>
+ <div class="adtabs">${[['new','À relire'],['ok','Validées'],['no','Refusées'],['all','Toutes']].map(([k,t])=>`<button type="button" data-f="${k}" class="${ADMF===k?'on':''}">${t} (${cnt(k)})</button>`).join('')}</div>
+ <p class="admsg">${esc(ADMMSG)}</p>${L.length?L.map(admCard).join(''):'<p class="ae">Aucune proposition ici.</p>'}`;
+}
+async function admReload(){try{ADML=(await fsQuery(null,null,1000)).sort((a,b)=>(b.ct||'').localeCompare(a.ct||''));ADMMSG='';}catch(e){ADMMSG='Lecture impossible : '+e.message;}admRender();}
+async function admDecide(id,st,rv,cd){
+ const r=ADML.find(x=>x.id===id);if(!r)throw new Error('proposition introuvable');
+ if(st==='no'&&!(rv||'').trim())throw new Error('donne une raison pour refuser');
+ const f=st==='new'?{st:'new'}:{st,rv:(rv||'').trim().slice(0,200),vt:new Date().toLocaleString('fr-FR',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'})};if(st==='ok')f.cd=cd||'G';
+ await admPatch(id,f);Object.assign(r,f);
+ if(st==='ok'){const [pid,i]=r.k.split('/');if(mergeGX([[pid,+i,r.qa||r.q,r.by||'',r.au??-1,r.re||'',r.sp,r.nt||'',(r.d||'').slice(0,10),r.cd||'G',r.id]])){FC=new Map();PC={};FCK='';COMP=null;}}
+ return r;
+}
+function admOpen(){let el=$('adm');if(!el){el=document.createElement('div');el.id='adm';el.setAttribute('role','dialog');el.setAttribute('aria-label','Back-office des propositions');document.body.appendChild(el);
+  el.addEventListener('submit',async e=>{const f=e.target.closest('#admlog');if(!f)return;e.preventDefault();const k=(e.submitter&&e.submitter.dataset.k)||'signInWithPassword',fd=new FormData(f);
+   try{await admAuth(k,fd.get('em').trim(),fd.get('pw'));ADMMSG=k==='signUp'?'Accès créé. Dis à Claude que c’est fait pour qu’il active les droits admin.':'';await admReload();}catch(x){ADMMSG='Connexion impossible : '+x.message;admRender();}});
+  el.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;
+   if(b.id==='admout'){ADM=null;admSave();admRender();return;}if(b.id==='admre'){admReload();return;}
+   if(b.dataset.f){ADMF=b.dataset.f;admRender();return;}
+   if(b.dataset.a){const a=b.closest('.ac'),id=a.dataset.id;b.disabled=true;
+    try{await admDecide(id,b.dataset.a,(a.querySelector('[name=rv]')||{}).value,(a.querySelector('[name=cd]')||{}).value);ADMMSG=b.dataset.a==='ok'?'Validée : elle apparaît sur le site.':b.dataset.a==='no'?'Refusée : le joueur verra la raison.':'Remise à relire.';}
+    catch(x){ADMMSG='Échec : '+x.message;}admRender();}});}
+ el.hidden=false;document.body.classList.add('admon');admRender();admReload();
+}
+function admClose(){const el=$('adm');if(el){el.hidden=true;document.body.classList.remove('admon');}}
+const admRoute=()=>{if(location.hash==='#admin')admOpen();else admClose();};
+addEventListener('hashchange',admRoute);admRoute();
+/* Interface pour la relecture programmée (Claude) : liste lisible et décision */
+window.ROTEADM={
+ async list(st){await admReload();return ADML.filter(r=>!st||st==='all'||r.st===st).map(r=>{const c=admCheck(r);return{id:r.id,statut:r.st,mission:c.p?`P${c.p.ph} ${c.p.nm} · ${c.m.x[0]} (${TY[c.m.t]}, R${c.R} min)`:r.k,joueur:r.by,code:r.c,equipe:(r.q||'').split('|').map(id=>(c.fl?sname(id):uname(id))+(c.pl&&!c.fl&&c.pl.u[id]?' R'+c.pl.u[id].r:'')).join(', '),auto:AUL[r.au]||'non précisé',resultat:r.re||'pas encore testée',rapidite:SPL[r.sp]||'',astuce:r.nt||'',estimation:c.est!=null?Math.round(c.est*100)+' %':'',verifs:c.out.map(([o,t])=>(o===true?'OK ':o===false?'PROBLÈME ':'INFO ')+t),deja_sur_le_site:c.top,envoyee:r.ct,raison:r.rv||''};});},
+ async decide(id,st,rv,cd){const r=await admDecide(id,st,rv,cd);admRender();return{id:r.id,statut:r.st,raison:r.rv||''};},
+ who(){return ADM?{email:ADM.em,uid:ADM.uid}:null;}
+};
 
 }
 </script>
