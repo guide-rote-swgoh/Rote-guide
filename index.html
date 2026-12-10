@@ -278,6 +278,9 @@ body.admon{overflow:hidden}
 .aact{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}.aact label{font-size:12.5px;color:var(--mute)}.aact select{min-height:36px;background:#0b1120;color:var(--ink);border:1px solid var(--line);border-radius:8px;margin-left:4px}
 .aact input{flex:1 1 200px;min-height:38px;background:#0b1120;color:var(--ink);border:1px solid var(--line);border-radius:9px;padding:0 10px;font-size:13.5px}
 .ae{color:var(--mute)}
+.admbtn{position:fixed;right:max(14px,env(safe-area-inset-right));bottom:max(14px,env(safe-area-inset-bottom));z-index:18;display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:rgba(18,26,44,.88);color:var(--mute);font-size:13px;font-weight:600;text-decoration:none}
+.admbtn:hover,.admbtn:focus-visible{color:var(--ink);border-color:#b892ff}.admbtn.hot{color:#efe7ff;border-color:#b892ff;background:rgba(184,146,255,.22)}
+body.inplanet .admbtn,body.admon .admbtn{display:none}
 </style>
 </head>
 <body>
@@ -1729,7 +1732,7 @@ function admCard(r){
 }
 function admRender(){
  const el=$('adm');if(!el)return;
- const head=`<div class="adh"><h2>Back-office · propositions de teams</h2><a href="./" class="adx">Retour au site</a></div>`;
+ const head=`<div class="adh"><h2>Back-office · propositions de teams</h2><a href="#" class="adx">Retour au site</a></div>`;
  if(!ADM){el.innerHTML=head+`<form class="adl" id="admlog"><p>Réservé à l'admin du guide. Le mot de passe reste entre toi et Firebase.</p>
   <label>E-mail<input name="em" type="email" autocomplete="username" required></label><label>Mot de passe<input name="pw" type="password" autocomplete="current-password" minlength="8" required></label>
   <div class="adb"><button type="submit" data-k="signInWithPassword">Se connecter</button><button type="submit" data-k="signUp" class="sec">Créer mon accès admin (une seule fois)</button></div><p class="admsg">${esc(ADMMSG)}</p></form>`;return;}
@@ -1759,9 +1762,15 @@ function admOpen(){let el=$('adm');if(!el){el=document.createElement('div');el.i
     catch(x){ADMMSG='Échec : '+x.message;}admRender();}});}
  el.hidden=false;document.body.classList.add('admon');admRender();admReload();
 }
-function admClose(){const el=$('adm');if(el){el.hidden=true;document.body.classList.remove('admon');}}
+function admClose(){const el=$('adm');if(el&&!el.hidden){el.hidden=true;document.body.classList.remove('admon');if(typeof admCount==='function')admCount();}}
 const admRoute=()=>{if(location.hash==='#admin')admOpen();else admClose();};
 addEventListener('hashchange',admRoute);admRoute();
+/* Bouton « Accès admin » sur la carte (en bas à droite) ; pour l'admin connecté, il affiche le nombre de propositions à relire */
+const ADB=document.createElement('a');ADB.href='#admin';ADB.className='admbtn';
+ADB.innerHTML='<svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10" width="14" height="10" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3" fill="none" stroke="currentColor" stroke-width="2"/></svg><span>Accès admin</span>';
+document.body.appendChild(ADB);
+async function admCount(){if(!ADM)return;try{const n=(await fsQuery('st','new',200)).length;ADB.querySelector('span').textContent=n?`Admin · ${n} à relire`:'Accès admin';ADB.classList.toggle('hot',n>0);}catch(e){}}
+setTimeout(admCount,1200);
 /* Interface pour la relecture programmée (Claude) : liste lisible et décision */
 window.ROTEADM={
  async list(st){await admReload();return ADML.filter(r=>!st||st==='all'||r.st===st).map(r=>{const c=admCheck(r);return{id:r.id,statut:r.st,mission:c.p?`P${c.p.ph} ${c.p.nm} · ${c.m.x[0]} (${TY[c.m.t]}, R${c.R} min)`:r.k,prerequis:c.m?(c.m.rq||''):'',joueur:r.by,code:r.c,equipe:(r.q||'').split('|').map(id=>(c.fl?sname(id):uname(id))+(c.pl&&!c.fl&&c.pl.u[id]?' R'+c.pl.u[id].r:'')).join(', '),auto:AUL[r.au]||'non précisé',resultat:r.re||'pas encore testée',rapidite:SPL[r.sp]||'',astuce:r.nt||'',estimation:c.est!=null?Math.round(c.est*100)+' %':'',verifs:c.out.map(([o,t])=>(o===true?'OK ':o===false?'PROBLÈME ':'INFO ')+t),deja_sur_le_site:c.top,envoyee:r.ct,raison:r.rv||''};});},
