@@ -281,6 +281,44 @@ body.admon{overflow:hidden}
 .admbtn{position:fixed;right:max(14px,env(safe-area-inset-right));bottom:max(14px,env(safe-area-inset-bottom));z-index:18;display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:rgba(18,26,44,.88);color:var(--mute);font-size:13px;font-weight:600;text-decoration:none}
 .admbtn:hover,.admbtn:focus-visible{color:var(--ink);border-color:#b892ff}.admbtn.hot{color:#efe7ff;border-color:#b892ff;background:rgba(184,146,255,.22)}
 body.inplanet .admbtn,body.admon .admbtn{display:none}
+.gacbtn{position:fixed;right:max(14px,env(safe-area-inset-right));bottom:calc(max(14px,env(safe-area-inset-bottom)) + 50px);z-index:18;display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 14px;border-radius:10px;border:1px solid #e8b44a;background:rgba(232,180,74,.18);color:#ffe7b0;font-size:14px;font-weight:700;text-decoration:none}
+.gacbtn b{font-size:16px}body.inplanet .gacbtn,body.admon .gacbtn{display:none}
+#gac{position:fixed;inset:0;z-index:200;background:#070b16;color:var(--ink);overflow:auto;padding:16px max(12px,calc(50vw - 430px)) 70px}
+#gac h2{font:700 22px/1.2 Barlow,sans-serif;margin:0}#gac h3{font-size:16px;margin:18px 0 6px}#gac h4{font-size:14px;margin:12px 0 6px}
+.gh{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px}.gclose{color:var(--b);font-size:14px}
+#gac button{min-height:38px;padding:0 14px;border-radius:9px;border:0;background:#e8b44a;color:#241600;font-weight:700;cursor:pointer;font-size:13.5px}
+#gac button.gsec,#gac button.gx{background:none;border:1px solid var(--line);color:var(--ink)}#gac button.gno{background:var(--e);color:#2a0606}#gac button:disabled{opacity:.4}
+.gcard{border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-top:10px;background:var(--card)}.gcard>p{margin:0 0 8px;font-size:14px;color:var(--mute)}
+.gform label{display:block;font-size:13px;font-weight:600;margin-top:10px}.gform input,.gform select,.grow input,.gq input{display:block;width:100%;box-sizing:border-box;margin-top:4px;min-height:40px;background:#0b1120;color:var(--ink);border:1px solid var(--line);border-radius:9px;padding:0 10px;font-size:14.5px}
+.gform button{margin-top:12px}.gnote{font-size:12.5px;color:var(--mute)}.gerr{color:var(--e);font-size:13.5px}.gmsg{color:var(--a);font-size:13.5px}.gbusy{color:#ffe7b0;font-size:14px}
+.gtop{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:15px}
+.gsteps{display:flex;gap:6px;overflow-x:auto;margin:10px 0 4px;padding-bottom:4px}#gac .gsteps button{background:none;border:1px solid var(--line);color:var(--mute);white-space:nowrap}#gac .gsteps button.on{background:#e8b44a;border-color:#e8b44a;color:#241600}
+.ghist{list-style:none;padding:0;margin:0}.ghist li{margin-top:6px}#gac .ghist button{width:100%;text-align:left;background:var(--card);border:1px solid var(--line);color:var(--ink);padding:10px 12px;min-height:52px}.ghist span{display:block;font-weight:400;font-size:12.5px;color:var(--mute)}
+.gup{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:6px 0}.gfile{position:relative;display:inline-flex}.gfile input{position:absolute;inset:0;opacity:0;cursor:pointer}.gfile span{display:inline-flex;align-items:center;min-height:38px;padding:0 12px;border:1.5px dashed #e8b44a;border-radius:9px;color:#ffe7b0;font-size:13.5px;font-weight:600}
+.gfile.sm span{min-height:34px;font-size:12.5px}.gnf{font-size:13px;color:var(--mute)}.gthumbs{display:flex;gap:6px;overflow-x:auto;margin:6px 0}.gthumbs img{height:70px;border-radius:6px;border:1px solid var(--line)}
+.gbtns{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.gz{color:#ffe7b0}.gtm{border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin-top:6px}.gtm.down{opacity:.5}
+.gtt{display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-size:13px}.gtt select{min-height:32px;background:#0b1120;color:var(--ink);border:1px solid var(--line);border-radius:7px}.gdown{font-size:12.5px;color:var(--mute)}#gac .gtt .gx{min-height:30px;padding:0 10px;font-size:12px;margin-left:auto}
+.gchs{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}.gch{display:inline-flex;align-items:center;gap:4px;background:#121a2c;border:1px solid var(--line);border-radius:14px;padding:3px 4px 3px 10px;font-size:13px}.gch.L{border-color:#e8b44a}.gch b{color:var(--a);font-size:11.5px}
+#gac .gch button{min-height:22px;width:22px;padding:0;border-radius:11px;background:none;border:0;color:var(--mute);font-size:15px}.gchs input{min-height:30px;width:130px;background:#0b1120;color:var(--ink);border:1px solid var(--line);border-radius:14px;padding:0 10px;font-size:13px}
+.grow{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:6px}.grow input{min-height:34px;font-size:13px;margin:0}
+.gord{padding-left:20px}.gord li{display:flex;align-items:center;gap:6px;margin-top:5px}.gord li span{flex:1}#gac .gord button{min-height:32px;width:36px;padding:0}
+.gseg{display:flex;flex-wrap:wrap;gap:6px}.gseg label{position:relative;margin:0}.gseg input{position:absolute;opacity:0}.gseg span{display:inline-block;min-height:36px;line-height:34px;padding:0 12px;border:1px solid var(--line);border-radius:18px;font-size:13.5px;color:var(--mute);cursor:pointer}.gseg input:checked+span{background:#e8b44a;color:#241600;border-color:#e8b44a;font-weight:700}
+.gf{border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-top:8px}.gf.win{border-color:rgba(70,208,122,.6);opacity:.75}.gf.loss{border-color:rgba(255,107,107,.6);opacity:.75}
+.gfh{display:flex;gap:8px;align-items:baseline;font-size:13.5px}.gfh b{display:inline-flex;align-items:center;justify-content:center;min-width:24px;height:24px;border-radius:12px;background:#e8b44a;color:#241600}
+.gfteam{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px}.gfteam .gch{padding-right:10px;border-color:#46d07a}
+.gf dl{display:grid;grid-template-columns:auto 1fr;gap:3px 10px;margin:8px 0 0;font-size:13px}.gf dt{color:var(--mute)}.gf dd{margin:0}
+.gfa{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;align-items:center}.gfa input{min-height:36px;width:96px;background:#0b1120;color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:0 8px}.gfa input.getat{width:180px}
+.gres{font-weight:700;margin:8px 0 0}.gq{display:flex;gap:6px}.gq input{margin:0;flex:1;min-width:0}#gac .gq button{white-space:nowrap}.gqa{border-top:1px solid var(--line);margin-top:8px;padding-top:8px;font-size:13.5px;white-space:pre-wrap}.gqq{color:#ffe7b0;font-weight:600;margin:0 0 4px}
+.smenu{position:fixed;right:max(14px,env(safe-area-inset-right));bottom:max(14px,env(safe-area-inset-bottom));z-index:7;display:flex;flex-direction:column;align-items:flex-end;gap:8px}
+.smb{position:relative;width:48px;height:48px;border-radius:14px;border:1px solid var(--line);background:rgba(18,26,44,.92);color:var(--ink);cursor:pointer;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 18px rgba(0,0,0,.4)}
+.smb:hover,.smb:focus-visible,.smb[aria-expanded=true]{border-color:#e8b44a;color:#ffe7b0}
+.smdot{position:absolute;top:8px;right:8px;width:10px;height:10px;border-radius:5px;background:#b892ff;box-shadow:0 0 0 2px #121a2c}
+.smp{min-width:250px;border:1px solid var(--line);border-radius:14px;background:#0f1524;padding:6px;box-shadow:0 8px 30px rgba(0,0,0,.5)}
+.smi{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:10px;color:var(--ink);text-decoration:none;font-weight:700;font-size:15px}
+.smi:hover,.smi:focus-visible{background:#172036}.smi b{width:24px;text-align:center;font-size:17px}.smi small{display:block;font-weight:400;font-size:12px;color:var(--mute);margin-top:1px}
+body.admon .smenu{display:none}
+@media(max-width:700px){body.inplanet .smenu{display:none}}
 </style>
 </head>
 <body>
@@ -1766,10 +1804,17 @@ function admClose(){const el=$('adm');if(el&&!el.hidden){el.hidden=true;document
 const admRoute=()=>{if(location.hash==='#admin')admOpen();else admClose();};
 addEventListener('hashchange',admRoute);admRoute();
 /* Bouton « Accès admin » sur la carte (en bas à droite) ; pour l'admin connecté, il affiche le nombre de propositions à relire */
-const ADB=document.createElement('a');ADB.href='#admin';ADB.className='admbtn';
-ADB.innerHTML='<svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10" width="14" height="10" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3" fill="none" stroke="currentColor" stroke-width="2"/></svg><span>Accès admin</span>';
-document.body.appendChild(ADB);
-async function admCount(){if(!ADM)return;try{const n=(await fsQuery('st','new',200)).length;ADB.querySelector('span').textContent=n?`Admin · ${n} à relire`:'Accès admin';ADB.classList.toggle('hot',n>0);}catch(e){}}
+/* Menu « trois traits » en bas à droite : GAC (version Claude privée) et accès admin */
+const GAC_URL='https://claude.ai/artifact/2vpJRtcTc6VrqMT4FLETUc';
+const SMENU=document.createElement('div');SMENU.className='smenu';
+SMENU.innerHTML=`<div class="smp" id="smp" role="menu" hidden><a role="menuitem" class="smi" id="smgac" href="${GAC_URL}" target="_blank" rel="noopener"><b>⚔</b><span>GAC<small id="smgacs">s'ouvre dans ta version Claude privée</small></span></a><a role="menuitem" class="smi" href="#admin"><b>🔒</b><span>Accès admin<small id="smadm">propositions de teams</small></span></a></div><button type="button" class="smb" aria-label="Menu" aria-haspopup="menu" aria-expanded="false" aria-controls="smp"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg><i class="smdot" hidden></i></button>`;
+document.body.appendChild(SMENU);
+const smOpen=o=>{$('smp').hidden=!o;SMENU.querySelector('.smb').setAttribute('aria-expanded',o?'true':'false');};
+SMENU.querySelector('.smb').addEventListener('click',e=>{e.stopPropagation();smOpen($('smp').hidden);});
+SMENU.addEventListener('click',e=>{if(e.target.closest('.smi'))smOpen(false);});
+document.addEventListener('click',e=>{if(!e.target.closest('.smenu'))smOpen(false);});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')smOpen(false);});
+async function admCount(){if(!ADM)return;try{const n=(await fsQuery('st','new',200)).length;$('smadm').textContent=n?`${n} proposition${n>1?'s':''} à relire`:'rien à relire';SMENU.querySelector('.smdot').hidden=!n;}catch(e){}}
 setTimeout(admCount,1200);
 /* Interface pour la relecture programmée (Claude) : liste lisible et décision */
 window.ROTEADM={
@@ -1777,6 +1822,8 @@ window.ROTEADM={
  async decide(id,st,rv,cd){const r=await admDecide(id,st,rv,cd);admRender();return{id:r.id,statut:r.st,raison:r.rv||''};},
  who(){return ADM?{email:ADM.em,uid:ADM.uid}:null;}
 };
+
+
 
 }
 </script>
