@@ -1719,6 +1719,7 @@ function admCard(r){
  const info=[r.re?r.re:'pas encore testée',AUL[r.au],SPL[r.sp]].filter(Boolean).join(' · ');
  return `<article class="ac ${r.st}" data-id="${esc(r.id)}"><header><b>${mis}</b><span class="ast ${r.st}">${STL[r.st]||r.st}</span></header>
  <div class="ameta">Par <b>${esc(r.by||'anonyme')}</b>${r.c?' ('+esc(r.c)+')':''} · envoyée le ${fmtD(r.ct)}${r.vt?' · décidée le '+esc(r.vt):''}</div>
+ ${m&&m.rq?`<div class="ameta">Prérequis : ${esc(m.rq)}</div>`:''}
  <div class="ateam">${(r.q||'').split('|').map(N).join(' · ')}</div>
  <div class="ainfo">${esc(info)}${r.nt?` · <q>${esc(r.nt)}</q>`:''}${c.est!=null?` · réussite estimée pour lui : <b>${Math.round(c.est*100)} %</b>`:''}</div>
  <ul class="achk">${c.out.map(([o,t])=>`<li class="${o===true?'y':o===false?'n':'i'}">${o===true?'✓':o===false?'✗':'•'} ${esc(t)}</li>`).join('')}</ul>
@@ -1763,7 +1764,7 @@ const admRoute=()=>{if(location.hash==='#admin')admOpen();else admClose();};
 addEventListener('hashchange',admRoute);admRoute();
 /* Interface pour la relecture programmée (Claude) : liste lisible et décision */
 window.ROTEADM={
- async list(st){await admReload();return ADML.filter(r=>!st||st==='all'||r.st===st).map(r=>{const c=admCheck(r);return{id:r.id,statut:r.st,mission:c.p?`P${c.p.ph} ${c.p.nm} · ${c.m.x[0]} (${TY[c.m.t]}, R${c.R} min)`:r.k,joueur:r.by,code:r.c,equipe:(r.q||'').split('|').map(id=>(c.fl?sname(id):uname(id))+(c.pl&&!c.fl&&c.pl.u[id]?' R'+c.pl.u[id].r:'')).join(', '),auto:AUL[r.au]||'non précisé',resultat:r.re||'pas encore testée',rapidite:SPL[r.sp]||'',astuce:r.nt||'',estimation:c.est!=null?Math.round(c.est*100)+' %':'',verifs:c.out.map(([o,t])=>(o===true?'OK ':o===false?'PROBLÈME ':'INFO ')+t),deja_sur_le_site:c.top,envoyee:r.ct,raison:r.rv||''};});},
+ async list(st){await admReload();return ADML.filter(r=>!st||st==='all'||r.st===st).map(r=>{const c=admCheck(r);return{id:r.id,statut:r.st,mission:c.p?`P${c.p.ph} ${c.p.nm} · ${c.m.x[0]} (${TY[c.m.t]}, R${c.R} min)`:r.k,prerequis:c.m?(c.m.rq||''):'',joueur:r.by,code:r.c,equipe:(r.q||'').split('|').map(id=>(c.fl?sname(id):uname(id))+(c.pl&&!c.fl&&c.pl.u[id]?' R'+c.pl.u[id].r:'')).join(', '),auto:AUL[r.au]||'non précisé',resultat:r.re||'pas encore testée',rapidite:SPL[r.sp]||'',astuce:r.nt||'',estimation:c.est!=null?Math.round(c.est*100)+' %':'',verifs:c.out.map(([o,t])=>(o===true?'OK ':o===false?'PROBLÈME ':'INFO ')+t),deja_sur_le_site:c.top,envoyee:r.ct,raison:r.rv||''};});},
  async decide(id,st,rv,cd){const r=await admDecide(id,st,rv,cd);admRender();return{id:r.id,statut:r.st,raison:r.rv||''};},
  who(){return ADM?{email:ADM.em,uid:ADM.uid}:null;}
 };
